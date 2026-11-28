@@ -1,0 +1,6 @@
+{
+  "regexes": [
+    ".*_bow",
+    ".*longbow"
+  ]
+}

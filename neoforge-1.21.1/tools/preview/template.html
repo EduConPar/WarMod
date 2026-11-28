@@ -1,0 +1,1539 @@
+<title>Árboles warMod</title>
+<style>
+  @font-face {
+    font-family: "Monocraft";
+    src: url("Monocraft.ttf") format("truetype");
+    font-display: swap;
+  }
+
+  :root {
+    --ground: #0b0f17;
+    --panel: #141b28;
+    --panel-2: #1b2433;
+    --edge: #26324a;
+    --ink: #e7ecf5;
+    --muted: #8793a6;
+    --gold: #e8b83a;
+    --green: #7be08a;
+    --red: #e05a4e;
+    --mono: "Monocraft", ui-monospace, "SFMono-Regular", Menlo, monospace;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.55;
+    padding-inline: 16px;
+    padding-block: 28px 56px;
+  }
+
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  header p {
+    color: var(--muted);
+    max-width: 62ch;
+    margin: 6px 0 0;
+  }
+
+  h1 {
+    font-family: var(--mono);
+    font-size: 26px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 0 0 8px;
+  }
+
+  .stage {
+    border: 1px solid var(--edge);
+    background: var(--panel);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 8px 8px 0;
+  }
+
+  button {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink);
+    background: var(--panel-2);
+    border: 1px solid var(--edge);
+    padding: 7px 12px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    border-color: var(--gold);
+  }
+
+  button[aria-pressed="true"] {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #1a1206;
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  .screen {
+    margin: 8px;
+    border: 1px solid #000;
+    background: #0b111c;
+    position: relative;
+    overflow: hidden;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  canvas.busy {
+    cursor: progress;
+  }
+
+  .rail {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px 22px;
+    padding: 4px 16px 18px;
+    border-top: 1px solid var(--edge);
+    margin-top: 4px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field > span {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .row {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .row button {
+    flex: 1 1 auto;
+    min-width: 44px;
+  }
+
+  .points {
+    font-family: var(--mono);
+    font-size: 18px;
+    color: var(--gold);
+    min-width: 2.5ch;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+  }
+
+  section.note {
+    border: 1px solid var(--edge);
+    background: var(--panel);
+    padding: 16px 18px;
+  }
+
+  section.note h2 {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 0 0 10px;
+    font-weight: 400;
+  }
+
+  dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  dt {
+    color: var(--muted);
+  }
+
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  ul.legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  ul.legend li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+
+  .swatch {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    border: 1px solid #000;
+    box-sizing: border-box;
+  }
+
+  .swatch.locked {
+    background: #2f2f2f;
+    box-shadow: inset 1px 1px 0 #4a4a4a, inset -1px -1px 0 #1b1b1b;
+  }
+
+  .swatch.available {
+    background: #d6d6d6;
+    box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #979797;
+  }
+
+  .swatch.dot {
+    border-radius: 50%;
+    width: 10px;
+    height: 10px;
+    flex-basis: 10px;
+    margin: 0 6px;
+  }
+
+  .swatch.unlocked {
+    background: #c99b2e;
+    box-shadow: inset 1px 1px 0 #f0c95a, inset -1px -1px 0 #8a6618;
+  }
+
+  .swatch.line-gold {
+    background: #d8a536;
+    height: 4px;
+    flex-basis: 20px;
+  }
+
+  .swatch.line-red {
+    background: #b8322a;
+    height: 4px;
+    flex-basis: 20px;
+  }
+
+  p.small,
+  li.small {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  section.note ul.plain {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  footer {
+    color: var(--muted);
+    font-size: 12px;
+    font-family: var(--mono);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    canvas {
+      cursor: default;
+    }
+  }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&display=swap">
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">warMod · vista previa de la interfaz</p>
+    <h1>Árboles de habilidades</h1>
+    <p>
+      La misma pantalla que sale en el juego con la tecla J, dibujada aquí con las constantes, los colores y los
+      tiempos del código, y con los árboles y los iconos sacados del mod. Sirve para ver cómo queda cada cambio de
+      apariencia sin arrancar el servidor.
+    </p>
+  </header>
+
+  <div class="stage">
+    <div class="tabs" id="tabs">
+      <button type="button" data-view="select">Vista de árboles</button>
+      <button type="button" data-view="guerrero">Árbol del guerrero</button>
+      <button type="button" data-view="mago">Árbol del mago</button>
+    </div>
+
+    <div class="screen">
+      <canvas id="screen" width="960" height="540" aria-label="Vista previa de la pantalla de árboles de habilidades"></canvas>
+    </div>
+
+    <div class="rail">
+      <label class="field">
+        <span>Clase del jugador</span>
+        <div class="row" id="classRow">
+          <button type="button" data-class="guerrero">Guerrero</button>
+          <button type="button" data-class="mago">Mago</button>
+          <button type="button" data-class="ingeniero">Ingeniero</button>
+        </div>
+      </label>
+
+      <div class="field">
+        <span>Puntos libres</span>
+        <div class="row">
+          <button type="button" id="pointsDown" aria-label="Un punto menos">−</button>
+          <span class="points" id="pointsValue">6</span>
+          <button type="button" id="pointsUp" aria-label="Un punto más">+</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span>Escala de la interfaz</span>
+        <div class="row" id="scaleRow">
+          <button type="button" data-scale="2">2×</button>
+          <button type="button" data-scale="3">3×</button>
+          <button type="button" data-scale="4">4×</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span>Estado de ejemplo</span>
+        <div class="row">
+          <button type="button" id="reset">Reiniciar</button>
+          <button type="button" id="fill">Todo comprado</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <section class="note">
+      <h2>Cómo se maneja</h2>
+      <ul class="plain">
+        <li><strong>Mantén pulsado</strong> sobre una casilla clara o una tarjeta para comprarla: se va tiñendo de dorado de izquierda a derecha, deprisa al principio y frenando al final.</li>
+        <li>Las <strong>habilidades</strong> van en cuadrado con su icono; los <strong>puntos de estadística</strong> son puntos pequeños y su nombre dice lo que dan.</li>
+        <li><strong>Arrastra</strong> para moverte y usa la <strong>rueda</strong> para acercar, con los mismos seis pasos de zoom del juego.</li>
+        <li>Pasa el ratón por una casilla para ver su recuadro, y por los puntos para ver las estadísticas sumadas.</li>
+        <li>Con el botón de arriba a la izquierda vuelves a la vista de árboles.</li>
+      </ul>
+    </section>
+
+    <section class="note">
+      <h2>Qué significa cada color</h2>
+      <ul class="legend">
+        <li><span class="swatch unlocked"></span> Cuadrado: habilidad. Comprada, o raíz que da la clase</li>
+        <li><span class="swatch available dot"></span> Punto: una estadística. Sin icono; su nombre dice lo que da</li>
+        <li><span class="swatch available"></span> Se puede comprar ahora (parpadea)</li>
+        <li><span class="swatch locked"></span> Aún no está a tiro</li>
+        <li><span class="swatch line-gold"></span> Camino ya hecho</li>
+        <li><span class="swatch line-red"></span> Opciones que se excluyen: Rodar o Paso</li>
+      </ul>
+    </section>
+
+    <section class="note">
+      <h2>Valores del código</h2>
+      <dl id="spec"></dl>
+    </section>
+
+    <section class="note">
+      <h2>Diferencias con el juego</h2>
+      <ul class="plain">
+        <li class="small">Los iconos van planos. En el juego los dibuja el render de objetos, así que el escudo y los bloques se ven en tres dimensiones.</li>
+        <li class="small">La tipografía es Monocraft, muy parecida a la del juego pero no idéntica, así que los textos pueden quedar unos píxeles más anchos.</li>
+        <li class="small">El recuadro de texto imita el de vanilla; el del juego es el suyo de verdad.</li>
+        <li class="small">Aquí los puntos se ponen a mano. En el juego salen del nivel de experiencia y los comprueba el servidor.</li>
+      </ul>
+    </section>
+  </div>
+
+  <footer id="stamp"></footer>
+</div>
+
+<script type="application/json" id="treeData">__DATA__</script>
+<script>
+  (() => {
+    "use strict";
+
+    const DATA = JSON.parse(document.getElementById("treeData").textContent);
+
+    // Las mismas constantes que SkillTreeScreen.java: si allí cambian, cambian aquí.
+    const UNIT = 30, NODE_SKILL = 26, NODE_STAT = 8;
+    const ZOOMS = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
+    const HOLD_MS = 900, HOLD_WEIGHTY_MS = 1500, DRAIN_MS = 220;
+    const CARD_W = 116, CARD_H = 148, CARD_GAP = 26;
+    const TREE_COST = 3;
+    const LOCKED = ["#2f2f2f", "#4a4a4a", "#1b1b1b"];
+    const AVAILABLE = ["#d6d6d6", "#ffffff", "#979797"];
+    const UNLOCKED = ["#c99b2e", "#f0c95a", "#8a6618"];
+    const LINE_LOCKED = "#232323", LINE_AVAILABLE = "#8c8c8c", LINE_UNLOCKED = "#d8a536", LINE_EXCLUSIVE = "#b8322a";
+    const GOLD = "#e8b83a", MUTED = "#9a9a9a", HINT = "#8793a6";
+    const TOOLTIP_WIDTH = 200;
+
+    const SPEC = [
+      ["Rejilla", UNIT + " px por posición"],
+      ["Casilla", "cuadrado " + NODE_SKILL + " px · punto " + NODE_STAT + " px"],
+      ["Zoom", ZOOMS.join(" / ")],
+      ["Mantener pulsado", HOLD_MS + " ms · sin vuelta atrás " + HOLD_WEIGHTY_MS + " ms"],
+      ["Vaciado al soltar", DRAIN_MS + " ms"],
+      ["Relleno", "sobre el icono, de izquierda a derecha"],
+      ["Curva", "1 − (1 − t)³"],
+      ["Tarjeta", CARD_W + "×" + CARD_H + " px, hueco " + CARD_GAP],
+      ["Otro árbol", TREE_COST + " puntos"]
+    ];
+
+    const spec = document.getElementById("spec");
+    for (const [key, value] of SPEC) {
+      const dt = document.createElement("dt");
+      dt.textContent = key;
+      const dd = document.createElement("dd");
+      dd.textContent = value;
+      spec.append(dt, dd);
+    }
+
+    // --- datos ---------------------------------------------------------------
+
+    const trees = {};
+    for (const [id, raw] of Object.entries(DATA.trees)) {
+      const nodes = new Map();
+      for (const node of raw.nodes) {
+        const requires = node.requires === undefined ? [] : (Array.isArray(node.requires) ? node.requires : [node.requires]);
+        nodes.set(node.id, {
+          id: node.id,
+          title: node.title || node.id,
+          description: node.description || "",
+          icon: node.icon || "minecraft:book",
+          texture: node.texture || null,
+          x: node.x || 0,
+          y: node.y || 0,
+          cost: node.root ? 0 : (node.cost === undefined ? 1 : node.cost),
+          requires,
+          exclusive: node.exclusive || null,
+          frame: node.frame || "task",
+          shape: (node.shape || "auto").toLowerCase(),
+          stats: node.stats || {},
+          epicfight_skill: node.epicfight_skill || null,
+          root: !!node.root
+        });
+      }
+
+      trees[id] = { id, classId: raw.class, title: raw.title || id, icon: raw.icon, nodes };
+    }
+
+    const images = {};
+    let pendingImages = 0;
+    for (const [key, uri] of Object.entries(DATA.icons)) {
+      const image = new Image();
+      pendingImages++;
+      image.onload = image.onerror = () => {
+        pendingImages--;
+      };
+      image.src = uri;
+      images[key] = image;
+    }
+
+    const CLASS_NAMES = { guerrero: "Guerrero", mago: "Mago", ingeniero: "Ingeniero" };
+
+    const state = {
+      view: "guerrero",
+      classId: "guerrero",
+      points: 6,
+      extraTrees: new Set(),
+      unlocked: { guerrero: new Set(), mago: new Set() },
+      scale: 3
+    };
+
+    // --- reglas, iguales que SkillRules ------------------------------------
+
+    const isUnlocked = (node, unlocked) => node.root || unlocked.has(node.id);
+
+    function exclusiveTaken(tree, unlocked, node) {
+      if (!node.exclusive) {
+        return false;
+      }
+
+      for (const id of unlocked) {
+        const other = tree.nodes.get(id);
+        if (other && other !== node && other.exclusive === node.exclusive) {
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    function check(tree, unlocked, nodeId, points) {
+      const node = tree.nodes.get(nodeId);
+      if (!node) {
+        return "UNKNOWN";
+      }
+
+      if (isUnlocked(node, unlocked)) {
+        return "ALREADY_UNLOCKED";
+      }
+
+      if (exclusiveTaken(tree, unlocked, node)) {
+        return "EXCLUSIVE_TAKEN";
+      }
+
+      const reachable = node.requires.some(id => {
+        const parent = tree.nodes.get(id);
+        return parent && isUnlocked(parent, unlocked);
+      });
+
+      if (!reachable) {
+        return "MISSING_REQUIREMENT";
+      }
+
+      return points < node.cost ? "NOT_ENOUGH_POINTS" : "OK";
+    }
+
+    const hasAccess = tree => tree.classId === state.classId || state.extraTrees.has(tree.id);
+    const unlockedOf = tree => state.unlocked[tree.id];
+
+    function treeCheck(tree) {
+      if (hasAccess(tree)) {
+        return "ALREADY_UNLOCKED";
+      }
+
+      return state.points < TREE_COST ? "NOT_ENOUGH_POINTS" : "OK";
+    }
+
+    function totals() {
+      const out = new Map();
+      for (const tree of Object.values(trees)) {
+        if (!hasAccess(tree)) {
+          continue;
+        }
+
+        const unlocked = unlockedOf(tree);
+        for (const node of tree.nodes.values()) {
+          if (isUnlocked(node, unlocked)) {
+            for (const [stat, amount] of Object.entries(node.stats)) {
+              out.set(stat, (out.get(stat) || 0) + amount);
+            }
+          }
+        }
+      }
+
+      return out;
+    }
+
+    const STAT_LABEL = {
+      fuerza: "Fuerza", destreza: "Destreza", resistencia: "Resistencia", stamina: "Stamina",
+      vida: "Vida", regeneracion: "Recuperación", mana: "Maná", carisma: "Carisma"
+    };
+    const SCHOOL_LABEL = {
+      fire: "Fuego", ice: "Hielo", lightning: "Rayo", holy: "Sagrada", ender: "Ender",
+      blood: "Sangre", evocation: "Evocación", nature: "Naturaleza", eldritch: "Arcana"
+    };
+
+    function statLine(key, amount) {
+      if (key.startsWith("poder:")) {
+        const school = key.slice("poder:".length);
+        return "+" + amount + " Poder mágico de " + (SCHOOL_LABEL[school] || school);
+      }
+
+      return "+" + amount + " " + (STAT_LABEL[key] || key);
+    }
+
+    // --- lienzo ------------------------------------------------------------
+
+    const canvas = document.getElementById("screen");
+    const ctx = canvas.getContext("2d");
+    let guiW = 320, guiH = 180;
+
+    const view = { zoom: 1, panX: 0, panY: 0, fitted: null, bounds: null };
+    const pointer = { x: -999, y: -999, down: false, dragged: false, pressX: 0, pressY: 0 };
+    const hold = { key: null, start: 0, duration: HOLD_MS, drainKey: null, drainFrom: 0, drainStart: 0 };
+
+    function resize() {
+      const cssWidth = canvas.parentElement.clientWidth;
+      const cssHeight = Math.max(280, Math.min(520, Math.round(cssWidth * 9 / 16)));
+      guiW = Math.max(200, Math.floor(cssWidth / state.scale));
+      guiH = Math.max(150, Math.floor(cssHeight / state.scale));
+      canvas.width = guiW * state.scale;
+      canvas.height = guiH * state.scale;
+      view.fitted = null;
+    }
+
+    const worldX = node => Math.round(node.x * UNIT);
+    const worldY = node => Math.round(node.y * UNIT);
+    // La forma sale de lo que hace el nodo: las habilidades en cuadrado, las estadísticas en círculo.
+    function isCircle(node) {
+      if (node.shape === "circle") {
+        return true;
+      }
+
+      if (node.shape === "square") {
+        return false;
+      }
+
+      return !node.root && !node.epicfight_skill && Object.keys(node.stats).length > 0;
+    }
+
+    const nodeSize = node => (isCircle(node) ? NODE_STAT : NODE_SKILL);
+    // Medio píxel de más en el radio: con el radio justo, el círculo queda en punta arriba y abajo.
+    const span = (radius, y) => Math.floor(Math.sqrt(Math.max(0, (radius + 0.5) * (radius + 0.5) - y * y)));
+
+    function disc(radius, color) {
+      for (let y = -radius; y <= radius; y++) {
+        const dx = span(radius, y);
+        fill(-dx, y, dx + 1, y + 1, color);
+      }
+    }
+
+    function discBevel(radius, light, shadow) {
+      for (let y = -radius; y <= radius; y++) {
+        const dx = span(radius, y);
+        if (y <= 0) {
+          fill(-dx, y, -dx + 1, y + 1, light);
+          if (y === -radius) {
+            fill(-dx, y, dx + 1, y + 1, light);
+          }
+        }
+
+        if (y >= 0) {
+          fill(dx, y, dx + 1, y + 1, shadow);
+          if (y === radius) {
+            fill(-dx, y, dx + 1, y + 1, shadow);
+          }
+        }
+      }
+    }
+
+    function shapeFill(circle, radius, fraction, color) {
+      const left = -radius;
+      const limit = left + Math.max(1, Math.round((radius * 2 + 1) * fraction));
+      if (!circle) {
+        fill(left, left, Math.min(limit, radius + 1), radius + 1, color);
+        return;
+      }
+
+      for (let y = -radius; y <= radius; y++) {
+        const dx = span(radius, y);
+        const end = Math.min(dx + 1, limit);
+        if (end > -dx) {
+          fill(-dx, y, end, y + 1, color);
+        }
+      }
+    }
+    const screenX = node => guiW / 2 + view.panX + worldX(node) * view.zoom;
+    const screenY = node => guiH / 2 + 8 + view.panY + worldY(node) * view.zoom;
+
+    function currentTree() {
+      const tree = trees[state.view];
+      return tree && hasAccess(tree) ? tree : null;
+    }
+
+    function prepare(tree) {
+      const key = tree.id + ":" + guiW + "x" + guiH + ":" + state.scale;
+      if (view.fitted === key) {
+        return;
+      }
+
+      view.fitted = key;
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const node of tree.nodes.values()) {
+        minX = Math.min(minX, worldX(node));
+        minY = Math.min(minY, worldY(node));
+        maxX = Math.max(maxX, worldX(node));
+        maxY = Math.max(maxY, worldY(node));
+      }
+
+      view.bounds = { minX, minY, maxX, maxY };
+      const wanted = Math.min(
+        (guiW - 60) / Math.max(1, maxX - minX + NODE_SKILL),
+        (guiH - 90) / Math.max(1, maxY - minY + NODE_SKILL)
+      );
+      view.zoom = ZOOMS[0];
+      for (const step of ZOOMS) {
+        if (step <= wanted && step <= 1.5) {
+          view.zoom = step;
+        }
+      }
+
+      view.panX = -(minX + maxX) / 2 * view.zoom;
+      view.panY = -(minY + maxY) / 2 * view.zoom;
+    }
+
+    function clampPan() {
+      if (!view.bounds) {
+        return;
+      }
+
+      const margin = 60;
+      const { minX, minY, maxX, maxY } = view.bounds;
+      view.panX = Math.min(Math.max(view.panX, -(maxX + margin) * view.zoom), -(minX - margin) * view.zoom);
+      view.panY = Math.min(Math.max(view.panY, -(maxY + margin) * view.zoom), -(minY - margin) * view.zoom);
+    }
+
+    // Texto al estilo del juego: 8 px de alto y sombra de un píxel.
+    function text(str, x, y, color, shadow = true) {
+      ctx.font = '8px Monocraft, ui-monospace, monospace';
+      ctx.textBaseline = "top";
+      ctx.textAlign = "left";
+      if (shadow) {
+        ctx.fillStyle = darken(color, 0.25);
+        ctx.fillText(str, x + 1, y + 1);
+      }
+
+      ctx.fillStyle = color;
+      ctx.fillText(str, x, y);
+    }
+
+    function textWidth(str) {
+      ctx.font = '8px Monocraft, ui-monospace, monospace';
+      return ctx.measureText(str).width;
+    }
+
+    const centered = (str, cx, y, color, shadow = true) => text(str, Math.round(cx - textWidth(str) / 2), y, color, shadow);
+
+    function darken(hex, factor) {
+      const value = parseInt(hex.slice(1), 16);
+      const r = Math.floor(((value >> 16) & 255) * factor);
+      const g = Math.floor(((value >> 8) & 255) * factor);
+      const b = Math.floor((value & 255) * factor);
+      return "rgb(" + r + "," + g + "," + b + ")";
+    }
+
+    function fill(x0, y0, x1, y1, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    }
+
+    // --- cielo, igual que renderSky ---------------------------------------
+
+    const stars = [];
+    for (let i = 0; i < 240; i++) {
+      // El mismo reparto que en Java, con el hash de 64 bits hecho una sola vez.
+      const seed = (BigInt(i) * 0x9E3779B97F4A7C15n + 0x632BE59BD9B4E019n) & 0xFFFFFFFFFFFFFFFFn;
+      stars.push({
+        fx: Number((seed >> 11n) & 0xFFFFn) / 65536,
+        fy: Number((seed >> 29n) & 0xFFFFn) / 65536,
+        phase: Number((seed >> 45n) & 0xFFFn) / 4096 * Math.PI * 2,
+        big: i % 11 === 0
+      });
+    }
+
+    function verticalGradient(x0, y0, x1, y1, from, to) {
+      const gradient = ctx.createLinearGradient(0, y0, 0, y1);
+      gradient.addColorStop(0, from);
+      gradient.addColorStop(1, to);
+      ctx.fillStyle = gradient;
+      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    }
+
+    function renderSky(time) {
+      verticalGradient(0, 0, guiW, guiH, "#0b111c", "#24324a");
+      verticalGradient(0, guiH * 0.18, guiW, guiH * 0.32, "rgba(168,184,224,0)", "rgba(154,174,220,0.086)");
+      verticalGradient(0, guiH * 0.32, guiW, guiH * 0.46, "rgba(154,174,220,0.086)", "rgba(168,184,224,0)");
+
+      const span = guiW + 200;
+      const skyHeight = Math.max(1, Math.floor(guiH * 0.8));
+      for (const star of stars) {
+        const x = mod(Math.floor(star.fx * span + view.panX * 0.08), span) - 100;
+        const y = mod(Math.floor(star.fy * skyHeight + view.panY * 0.08), skyHeight);
+        const alpha = (90 + 165 * Math.abs(Math.sin(time * (0.4 + star.fx) + star.phase))) / 255;
+        ctx.fillStyle = "rgba(220,230,255," + alpha.toFixed(3) + ")";
+        const size = star.big ? 2 : 1;
+        ctx.fillRect(x, y, size, size);
+      }
+
+      mountains(0.62, 0.13, 0.15, 1.7, "#1b2536");
+      mountains(0.74, 0.10, 0.28, 4.2, "#131a27");
+      mountains(0.87, 0.05, 0.45, 8.9, "#0c111a");
+
+      verticalGradient(0, 0, guiW, guiH / 5, "rgba(0,0,0,0.44)", "rgba(0,0,0,0)");
+      verticalGradient(0, guiH - guiH / 4, guiW, guiH, "rgba(0,0,0,0)", "rgba(0,0,0,0.5)");
+    }
+
+    const mod = (value, n) => ((value % n) + n) % n;
+
+    function mountains(base, amplitude, parallax, seed, color) {
+      ctx.fillStyle = color;
+      const step = 3;
+      for (let x = 0; x < guiW; x += step) {
+        const world = x - view.panX * parallax;
+        const shape = 0.55 * Math.sin(world * 0.0045 + seed)
+          + 0.30 * Math.sin(world * 0.013 + seed * 2.1)
+          + 0.15 * Math.sin(world * 0.037 + seed * 3.7);
+        let top = Math.floor(guiH * base - guiH * amplitude * shape + view.panY * parallax * 0.3);
+        top = Math.floor(top / step) * step;
+        ctx.fillRect(x, Math.max(0, top), step, guiH - Math.max(0, top));
+      }
+    }
+
+    // --- casillas y líneas -------------------------------------------------
+
+    function line(x1, y1, x2, y2, width, color) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+
+    function renderLinks(tree, unlocked) {
+      const width = Math.max(2, 3 * view.zoom);
+      for (let layer = 0; layer < 3; layer++) {
+        for (const child of tree.nodes.values()) {
+          for (const parentId of child.requires) {
+            const parent = tree.nodes.get(parentId);
+            if (!parent) {
+              continue;
+            }
+
+            const parentOn = isUnlocked(parent, unlocked);
+            if (!parentOn && exclusiveTaken(tree, unlocked, parent)) {
+              continue;
+            }
+
+            const childOn = isUnlocked(child, unlocked);
+            const wanted = parentOn && childOn ? 2 : (parentOn && !exclusiveTaken(tree, unlocked, child) ? 1 : 0);
+            if (wanted !== layer) {
+              continue;
+            }
+
+            const color = layer === 2 ? LINE_UNLOCKED : layer === 1 ? LINE_AVAILABLE : LINE_LOCKED;
+            line(screenX(parent), screenY(parent), screenX(child), screenY(child), width, color);
+          }
+        }
+      }
+
+      const nodes = [...tree.nodes.values()];
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        if (!a.exclusive) {
+          continue;
+        }
+
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          if (a.exclusive === b.exclusive) {
+            line(screenX(a), screenY(a), screenX(b), screenY(b), width, LINE_EXCLUSIVE);
+          }
+        }
+      }
+    }
+
+    function drawIcon(node, x, y, size = 16) {
+      const image = node.texture ? images["tex:" + node.texture] : images[node.icon];
+      if (image && image.complete && image.naturalWidth) {
+        ctx.drawImage(image, x, y, size, size);
+      } else {
+        fill(x + 3, y + 3, x + size - 3, y + size - 3, "#3a3a3a");
+      }
+    }
+
+    function renderNode(tree, unlocked, node, hovered, time) {
+      const sx = screenX(node);
+      const sy = screenY(node);
+      const reach = nodeSize(node) * view.zoom;
+      if (sx + reach < 0 || sy + reach < 0 || sx - reach > guiW || sy - reach > guiH) {
+        return;
+      }
+
+      const unlockedNow = isUnlocked(node, unlocked);
+      const result = check(tree, unlocked, node.id, state.points);
+      const availableNow = result === "OK";
+      const palette = unlockedNow ? UNLOCKED : availableNow ? AVAILABLE : LOCKED;
+      let body = palette[0];
+      if (availableNow) {
+        const pulse = 0.5 + 0.5 * Math.sin((time * 1000 % 1800) / 1800 * Math.PI * 2);
+        const shade = Math.floor(0xC8 + (0xF0 - 0xC8) * pulse);
+        body = "rgb(" + shade + "," + shade + "," + shade + ")";
+      }
+
+      const circle = isCircle(node);
+      const half = Math.floor(nodeSize(node) / 2);
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.scale(view.zoom, view.zoom);
+
+      if (circle) {
+        if (hovered) {
+          disc(half + 1, "#ffffff");
+        }
+
+        disc(half, "#000000");
+        disc(half - 1, body);
+        discBevel(half - 1, palette[1], palette[2]);
+      } else {
+        if (hovered) {
+          fill(-half - 2, -half - 1, half + 2, half + 1, "#ffffff");
+          fill(-half - 1, -half - 2, half + 1, half + 2, "#ffffff");
+        }
+
+        fill(-half - 1, -half, half + 1, half, "#000000");
+        fill(-half, -half - 1, half, half + 1, "#000000");
+        fill(-half, -half, half, half, body);
+        fill(-half, -half, half, -half + 1, palette[1]);
+        fill(-half, -half, -half + 1, half, palette[1]);
+        fill(-half, half - 1, half, half, palette[2]);
+        fill(half - 1, -half, half, half, palette[2]);
+      }
+
+      if (!circle) {
+        drawIcon(node, -8, -8);
+      }
+
+      if (result === "EXCLUSIVE_TAKEN") {
+        shapeFill(circle, half - 1, 1, "rgba(20,20,20,0.69)");
+      }
+
+      const progress = holdProgress("nodo:" + tree.id + "/" + node.id);
+      if (progress > 0) {
+        shapeFill(circle, half - 1, progress, "rgba(240,195,74,0.549)");
+      }
+
+      ctx.restore();
+    }
+
+    // --- barra de mantener pulsado ----------------------------------------
+
+    const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+    function holdProgress(key) {
+      const now = performance.now();
+      if (key === hold.key) {
+        return easeOut(Math.min(Math.max((now - hold.start) / hold.duration, 0), 1));
+      }
+
+      if (key === hold.drainKey) {
+        const t = Math.min(Math.max((now - hold.drainStart) / DRAIN_MS, 0), 1);
+        return hold.drainFrom * (1 - t);
+      }
+
+      return 0;
+    }
+
+    // El progreso tiñe de dorado lo que se compra, de izquierda a derecha y por encima de su icono. En las
+    // casillas lo recorta la forma (ver shapeFill); esta versión es para las tarjetas, que son rectángulos.
+    function renderHoldFill(key, x0, y0, x1, y1) {
+      const progress = holdProgress(key);
+      if (progress <= 0) {
+        return;
+      }
+
+      const filled = Math.max(1, Math.round((x1 - x0) * progress));
+      fill(x0, y0, x0 + filled, y1, "rgba(240,195,74,0.549)");
+      fill(x0 + filled - 1, y0, x0 + filled, y1, "rgba(255,244,200,0.878)");
+    }
+
+    // --- recuadros de texto ------------------------------------------------
+
+    function wrap(str, maxWidth) {
+      const words = str.split(" ");
+      const lines = [];
+      let current = "";
+      for (const word of words) {
+        const candidate = current ? current + " " + word : word;
+        if (textWidth(candidate) > maxWidth && current) {
+          lines.push(current);
+          current = word;
+        } else {
+          current = candidate;
+        }
+      }
+
+      if (current) {
+        lines.push(current);
+      }
+
+      return lines;
+    }
+
+    function tooltip(lines, mouseX, mouseY) {
+      if (!lines.length) {
+        return;
+      }
+
+      let width = 0;
+      for (const item of lines) {
+        width = Math.max(width, textWidth(item.text));
+      }
+
+      const height = lines.length * 10 - 2;
+      let x = mouseX + 12;
+      let y = mouseY - 12;
+      if (x + width + 6 > guiW) {
+        x = Math.max(4, mouseX - width - 16);
+      }
+
+      y = Math.min(Math.max(4, y), guiH - height - 10);
+
+      fill(x - 4, y - 4, x + width + 4, y + height + 4, "rgba(16,0,16,0.94)");
+      const border = ctx.createLinearGradient(0, y - 3, 0, y + height + 3);
+      border.addColorStop(0, "rgba(80,0,255,0.31)");
+      border.addColorStop(1, "rgba(40,0,127,0.31)");
+      ctx.fillStyle = border;
+      ctx.fillRect(x - 3, y - 3, 1, height + 6);
+      ctx.fillRect(x + width + 2, y - 3, 1, height + 6);
+      ctx.fillRect(x - 3, y - 3, width + 6, 1);
+      ctx.fillRect(x - 3, y + height + 2, width + 6, 1);
+
+      lines.forEach((item, index) => text(item.text, x, y + index * 10, item.color));
+    }
+
+    function nodeTooltip(tree, unlocked, node) {
+      const lines = [];
+
+      // Un punto de estadística se explica con su nombre y nada más: ni coste, ni descripción, ni requisitos.
+      if (isCircle(node)) {
+        return [{ text: node.title, color: "#ffff55" }];
+      }
+
+      const result = check(tree, unlocked, node.id, state.points);
+      lines.push({ text: node.title + (node.root ? "" : "  " + node.cost + " pt"), color: "#ffffff" });
+      for (const part of wrap(node.description, TOOLTIP_WIDTH)) {
+        lines.push({ text: part, color: "#aaaaaa" });
+      }
+
+      for (const [stat, amount] of Object.entries(node.stats)) {
+        lines.push({ text: statLine(stat, amount), color: GOLD });
+      }
+
+      if (result === "OK" && node.exclusive) {
+        const others = [...tree.nodes.values()].filter(other => other !== node && other.exclusive === node.exclusive).map(other => other.title);
+        for (const part of wrap("Excluye a " + others.join(", ") + ": no tiene vuelta atrás.", TOOLTIP_WIDTH)) {
+          lines.push({ text: part, color: "#ff5555" });
+        }
+      }
+
+      const status = {
+        ALREADY_UNLOCKED: ["✔ Desbloqueada", "#55ff55"],
+        OK: ["Mantén pulsado para desbloquearla.", "#ffff55"],
+        NOT_ENOUGH_POINTS: ["Necesitas " + node.cost + " puntos.", "#ff5555"],
+        EXCLUSIVE_TAKEN: ["Ya elegiste la otra opción.", "#ff5555"],
+        MISSING_REQUIREMENT: ["Desbloquea antes: " + node.requires.map(id => (tree.nodes.get(id) || {}).title).join(" / "), "#555555"]
+      }[result];
+
+      if (node.root) {
+        lines.push({ text: "Viene con tu clase.", color: "#ffff55" });
+      } else if (status) {
+        for (const part of wrap(status[0], TOOLTIP_WIDTH)) {
+          lines.push({ text: part, color: status[1] });
+        }
+      }
+
+      return lines;
+    }
+
+    function statsTooltip() {
+      const lines = [{ text: "Tus estadísticas", color: "#ffffff" }];
+      const sums = totals();
+      if (!sums.size) {
+        lines.push({ text: "Aún no has subido ninguna.", color: "#aaaaaa" });
+      }
+
+      for (const [stat, amount] of sums) {
+        lines.push({ text: statLine(stat, amount), color: GOLD });
+      }
+
+      return lines;
+    }
+
+    // --- vistas ------------------------------------------------------------
+
+    function hoveredNode(tree, x, y) {
+      let best = null;
+      for (const node of tree.nodes.values()) {
+        const reach = (nodeSize(node) / 2 + (isCircle(node) ? 3 : 1)) * view.zoom;
+        const dx = x - screenX(node);
+        const dy = y - screenY(node);
+        const inside = isCircle(node)
+          ? dx * dx + dy * dy <= reach * reach
+          : Math.abs(dx) <= reach && Math.abs(dy) <= reach;
+        if (inside) {
+          best = node;
+        }
+      }
+
+      return best;
+    }
+
+    const cardList = () => Object.values(trees);
+    const cardX = (index, count) => Math.round(guiW / 2 - (count * CARD_W + (count - 1) * CARD_GAP) / 2 + index * (CARD_W + CARD_GAP));
+    const cardY = () => Math.round(guiH / 2 - CARD_H / 2 + 12);
+
+    function hoveredCard(x, y) {
+      const list = cardList();
+      for (let i = 0; i < list.length; i++) {
+        const cx = cardX(i, list.length);
+        const cy = cardY();
+        if (x >= cx && x < cx + CARD_W && y >= cy && y < cy + CARD_H) {
+          return list[i];
+        }
+      }
+
+      return null;
+    }
+
+    function pointsOver(x, y) {
+      const label = "Puntos: " + state.points;
+      const width = textWidth(label);
+      return x >= guiW / 2 - width / 2 && x <= guiW / 2 + width / 2 && y >= 19 && y <= 29;
+    }
+
+    function renderPoints() {
+      centered("Puntos: " + state.points, guiW / 2, 20, state.points > 0 ? GOLD : MUTED);
+    }
+
+    function backButtonWidth() {
+      return textWidth("‹ Árboles") + 12;
+    }
+
+    const overBack = (x, y) => currentTree() && x >= 8 && x < 8 + backButtonWidth() && y >= 6 && y < 22;
+
+    function renderBack(x, y) {
+      const width = backButtonWidth();
+      const hovered = overBack(x, y);
+      const palette = hovered ? AVAILABLE : LOCKED;
+      fill(7, 6, 9 + width, 22, "#000000");
+      fill(8, 5, 8 + width, 23, "#000000");
+      fill(8, 6, 8 + width, 22, palette[0]);
+      fill(8, 6, 8 + width, 7, palette[1]);
+      fill(8, 21, 8 + width, 22, palette[2]);
+      text("‹ Árboles", 14, 10, hovered ? "#1a1a1a" : "#ffffff", !hovered);
+    }
+
+    function renderCard(tree, x, y, hovered) {
+      const result = treeCheck(tree);
+      const own = tree.classId === state.classId;
+      const access = hasAccess(tree);
+      const border = own ? UNLOCKED[0] : access ? "#d6d6d6" : result === "OK" ? "#8c8c8c" : "#3a3a3a";
+
+      if (hovered) {
+        fill(x - 2, y - 1, x + CARD_W + 2, y + CARD_H + 1, "#ffffff");
+        fill(x - 1, y - 2, x + CARD_W + 1, y + CARD_H + 2, "#ffffff");
+      }
+
+      fill(x - 1, y, x + CARD_W + 1, y + CARD_H, "#000000");
+      fill(x, y - 1, x + CARD_W, y + CARD_H + 1, "#000000");
+      fill(x, y, x + CARD_W, y + CARD_H, border);
+      fill(x + 2, y + 2, x + CARD_W - 2, y + CARD_H - 2, "rgba(18,24,36,0.88)");
+      const glow = ctx.createLinearGradient(0, y + 2, 0, y + 60);
+      glow.addColorStop(0, hexToRgba(border, 0.25));
+      glow.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(x + 2, y + 2, CARD_W - 4, 58);
+
+      const image = images[tree.icon];
+      if (image && image.complete && image.naturalWidth) {
+        ctx.drawImage(image, x + CARD_W / 2 - 24, y + 18, 48, 48);
+      }
+
+      if (!access) {
+        fill(x + CARD_W / 2 - 26, y + 16, x + CARD_W / 2 + 26, y + 68, "rgba(0,0,0,0.56)");
+      }
+
+      const center = x + CARD_W / 2;
+      centered(CLASS_NAMES[tree.classId] || tree.title, center, y + 80, "#ffffff");
+
+      let status = "Desbloquear: " + TREE_COST + " puntos";
+      let color = result === "OK" ? "#ffffff" : "#e05a4e";
+      if (own) {
+        status = "Tu clase";
+        color = GOLD;
+      } else if (access) {
+        status = "Desbloqueado";
+        color = "#7be08a";
+      }
+
+      centered(status, center, y + 96, color);
+      if (access) {
+        centered(unlockedOf(tree).size + " habilidades", center, y + 110, HINT);
+      }
+
+      renderHoldFill("arbol:" + tree.id, x + 2, y + 2, x + CARD_W - 2, y + CARD_H - 2);
+    }
+
+    function hexToRgba(hex, alpha) {
+      const value = parseInt(hex.slice(1), 16);
+      return "rgba(" + ((value >> 16) & 255) + "," + ((value >> 8) & 255) + "," + (value & 255) + "," + alpha + ")";
+    }
+
+    function renderFrame(now) {
+      const time = now / 1000;
+      const tree = currentTree();
+      if (tree) {
+        prepare(tree);
+        clampPan();
+      }
+
+      ctx.setTransform(state.scale, 0, 0, state.scale, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, guiW, guiH);
+      renderSky(time);
+
+      const mouseX = pointer.x;
+      const mouseY = pointer.y;
+
+      if (tree) {
+        const unlocked = unlockedOf(tree);
+        const hoverNode = hoveredNode(tree, mouseX, mouseY);
+        renderLinks(tree, unlocked);
+        for (const node of tree.nodes.values()) {
+          renderNode(tree, unlocked, node, node === hoverNode, time);
+        }
+
+        centered(tree.title, guiW / 2, 8, "#ffffff");
+        renderPoints();
+        renderBack(mouseX, mouseY);
+        centered("Arrastra para moverte · Rueda para acercar · Mantén pulsado para desbloquear", guiW / 2, guiH - 14, HINT);
+
+        if (pointsOver(mouseX, mouseY)) {
+          tooltip(statsTooltip(), mouseX, mouseY);
+        } else if (hoverNode) {
+          tooltip(nodeTooltip(tree, unlocked, hoverNode), mouseX, mouseY);
+        }
+      } else {
+        centered("Árboles de habilidades", guiW / 2, 8, "#ffffff");
+        renderPoints();
+        const list = cardList();
+        const hoverCard = hoveredCard(mouseX, mouseY);
+        list.forEach((item, index) => renderCard(item, cardX(index, list.length), cardY(), item === hoverCard));
+        centered("Clic para entrar · Mantén pulsado para desbloquear", guiW / 2, guiH - 14, HINT);
+
+        if (pointsOver(mouseX, mouseY)) {
+          tooltip(statsTooltip(), mouseX, mouseY);
+        } else if (hoverCard && !hasAccess(hoverCard)) {
+          const root = [...hoverCard.nodes.values()].find(node => node.root);
+          if (root) {
+            const lines = [{ text: root.title, color: "#ffffff" }];
+            for (const part of wrap(root.description, TOOLTIP_WIDTH)) {
+              lines.push({ text: part, color: "#aaaaaa" });
+            }
+
+            tooltip(lines, mouseX, mouseY);
+          }
+        }
+      }
+
+      tickHold();
+      requestAnimationFrame(renderFrame);
+    }
+
+    // --- compras -----------------------------------------------------------
+
+    function holdTargetAt(x, y) {
+      const tree = currentTree();
+      if (tree) {
+        const node = hoveredNode(tree, x, y);
+        return node && check(tree, unlockedOf(tree), node.id, state.points) === "OK" ? "nodo:" + tree.id + "/" + node.id : null;
+      }
+
+      const card = hoveredCard(x, y);
+      return card && treeCheck(card) === "OK" ? "arbol:" + card.id : null;
+    }
+
+    function startHold(key) {
+      hold.key = key;
+      hold.start = performance.now();
+      hold.duration = HOLD_MS;
+      if (key.startsWith("arbol:")) {
+        hold.duration = HOLD_WEIGHTY_MS;
+      } else {
+        const [treeId, nodeId] = key.slice("nodo:".length).split("/");
+        const node = trees[treeId].nodes.get(nodeId);
+        if (node && node.exclusive) {
+          hold.duration = HOLD_WEIGHTY_MS;
+        }
+      }
+    }
+
+    function releaseHold() {
+      if (hold.key) {
+        hold.drainFrom = holdProgress(hold.key);
+        hold.drainKey = hold.key;
+        hold.drainStart = performance.now();
+        hold.key = null;
+      }
+    }
+
+    function tickHold() {
+      if (!hold.key) {
+        return;
+      }
+
+      if (hold.key !== holdTargetAt(pointer.x, pointer.y)) {
+        releaseHold();
+        return;
+      }
+
+      if (performance.now() - hold.start < hold.duration) {
+        return;
+      }
+
+      const key = hold.key;
+      hold.key = null;
+      hold.drainKey = null;
+      if (key.startsWith("arbol:")) {
+        state.extraTrees.add(key.slice("arbol:".length));
+        state.points = Math.max(0, state.points - TREE_COST);
+      } else {
+        const [treeId, nodeId] = key.slice("nodo:".length).split("/");
+        const node = trees[treeId].nodes.get(nodeId);
+        state.unlocked[treeId].add(nodeId);
+        state.points = Math.max(0, state.points - node.cost);
+      }
+
+      syncControls();
+    }
+
+    // --- entradas ----------------------------------------------------------
+
+    function toGui(event) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (event.clientX - rect.left) / rect.width * guiW,
+        y: (event.clientY - rect.top) / rect.height * guiH
+      };
+    }
+
+    canvas.addEventListener("pointermove", event => {
+      const point = toGui(event);
+      if (pointer.down && currentTree() && !hold.key) {
+        const previous = { x: pointer.x, y: pointer.y };
+        view.panX += point.x - previous.x;
+        view.panY += point.y - previous.y;
+        if (Math.abs(point.x - pointer.pressX) > 3 || Math.abs(point.y - pointer.pressY) > 3) {
+          pointer.dragged = true;
+        }
+      }
+
+      pointer.x = point.x;
+      pointer.y = point.y;
+    });
+
+    canvas.addEventListener("pointerleave", () => {
+      pointer.x = -999;
+      pointer.y = -999;
+      pointer.down = false;
+      releaseHold();
+    });
+
+    canvas.addEventListener("pointerdown", event => {
+      canvas.setPointerCapture(event.pointerId);
+      const point = toGui(event);
+      pointer.x = point.x;
+      pointer.y = point.y;
+      pointer.down = true;
+      pointer.dragged = false;
+      pointer.pressX = point.x;
+      pointer.pressY = point.y;
+      const target = holdTargetAt(point.x, point.y);
+      if (target) {
+        startHold(target);
+      }
+    });
+
+    canvas.addEventListener("pointerup", event => {
+      const point = toGui(event);
+      const wasHolding = hold.key !== null;
+      pointer.down = false;
+      releaseHold();
+      if (pointer.dragged || wasHolding) {
+        return;
+      }
+
+      if (overBack(point.x, point.y)) {
+        state.view = "select";
+        syncControls();
+        return;
+      }
+
+      if (!currentTree()) {
+        const card = hoveredCard(point.x, point.y);
+        if (card && hasAccess(card)) {
+          state.view = card.id;
+          syncControls();
+        }
+      }
+    });
+
+    canvas.addEventListener("wheel", event => {
+      if (!currentTree()) {
+        return;
+      }
+
+      event.preventDefault();
+      let index = ZOOMS.findIndex(step => Math.abs(step - view.zoom) < 0.01);
+      if (index < 0) {
+        index = 2;
+      }
+
+      const next = Math.min(Math.max(index + (event.deltaY < 0 ? 1 : -1), 0), ZOOMS.length - 1);
+      const newZoom = ZOOMS[next];
+      if (newZoom === view.zoom) {
+        return;
+      }
+
+      const point = toGui(event);
+      const anchorX = point.x - guiW / 2;
+      const anchorY = point.y - guiH / 2 - 8;
+      const ratio = newZoom / view.zoom;
+      view.panX = anchorX - (anchorX - view.panX) * ratio;
+      view.panY = anchorY - (anchorY - view.panY) * ratio;
+      view.zoom = newZoom;
+    }, { passive: false });
+
+    // --- controles de la página -------------------------------------------
+
+    function syncControls() {
+      document.querySelectorAll("#tabs button").forEach(button => {
+        const target = button.dataset.view;
+        const enabled = target === "select" || (trees[target] && hasAccess(trees[target]));
+        button.setAttribute("aria-pressed", String(state.view === target));
+        button.disabled = !enabled;
+        button.title = enabled ? "" : "Compra ese árbol en la vista de árboles";
+      });
+
+      document.querySelectorAll("#classRow button").forEach(button => {
+        button.setAttribute("aria-pressed", String(state.classId === button.dataset.class));
+      });
+
+      document.querySelectorAll("#scaleRow button").forEach(button => {
+        button.setAttribute("aria-pressed", String(String(state.scale) === button.dataset.scale));
+      });
+
+      document.getElementById("pointsValue").textContent = String(state.points);
+
+      const tree = trees[state.view];
+      if (state.view !== "select" && (!tree || !hasAccess(tree))) {
+        state.view = "select";
+        syncControls();
+      }
+    }
+
+    document.getElementById("tabs").addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button || button.disabled) {
+        return;
+      }
+
+      state.view = button.dataset.view;
+      view.fitted = null;
+      syncControls();
+    });
+
+    document.getElementById("classRow").addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button) {
+        return;
+      }
+
+      // Cambiar de clase reinicia los árboles, igual que en el juego.
+      state.classId = button.dataset.class;
+      state.extraTrees.clear();
+      state.unlocked.guerrero.clear();
+      state.unlocked.mago.clear();
+      state.view = trees[state.classId] ? state.classId : "select";
+      view.fitted = null;
+      syncControls();
+    });
+
+    document.getElementById("scaleRow").addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button) {
+        return;
+      }
+
+      state.scale = Number(button.dataset.scale);
+      resize();
+      syncControls();
+    });
+
+    document.getElementById("pointsUp").addEventListener("click", () => {
+      state.points = Math.min(99, state.points + 1);
+      syncControls();
+    });
+
+    document.getElementById("pointsDown").addEventListener("click", () => {
+      state.points = Math.max(0, state.points - 1);
+      syncControls();
+    });
+
+    document.getElementById("reset").addEventListener("click", () => {
+      state.extraTrees.clear();
+      state.unlocked.guerrero.clear();
+      state.unlocked.mago.clear();
+      state.points = 6;
+      view.fitted = null;
+      syncControls();
+    });
+
+    document.getElementById("fill").addEventListener("click", () => {
+      for (const tree of Object.values(trees)) {
+        state.extraTrees.add(tree.id);
+        for (const node of tree.nodes.values()) {
+          if (!node.root && !exclusiveTaken(tree, state.unlocked[tree.id], node)) {
+            state.unlocked[tree.id].add(node.id);
+          }
+        }
+      }
+
+      state.points = 0;
+      syncControls();
+    });
+
+    window.addEventListener("resize", () => {
+      resize();
+    });
+
+    document.getElementById("stamp").textContent =
+      "Generado desde data/warmod/warmod_skill_trees · " + Object.keys(trees).length + " árboles · "
+      + Object.values(trees).reduce((sum, tree) => sum + tree.nodes.size, 0) + " habilidades · tipografía Monocraft (OFL)";
+
+    resize();
+    syncControls();
+    requestAnimationFrame(renderFrame);
+  })();
+</script>

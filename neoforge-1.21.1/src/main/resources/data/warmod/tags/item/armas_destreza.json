@@ -1,0 +1,337 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:wooden_sword",
+    "minecraft:stone_sword",
+    "minecraft:iron_sword",
+    "minecraft:golden_sword",
+    "minecraft:diamond_sword",
+    "minecraft:netherite_sword",
+    "minecraft:bow",
+    "minecraft:crossbow",
+    {
+      "id": "epicfight:wooden_dagger",
+      "required": false
+    },
+    {
+      "id": "epicfight:wooden_tachi",
+      "required": false
+    },
+    {
+      "id": "epicfight:wooden_spear",
+      "required": false
+    },
+    {
+      "id": "epicfight:stone_dagger",
+      "required": false
+    },
+    {
+      "id": "epicfight:stone_tachi",
+      "required": false
+    },
+    {
+      "id": "epicfight:stone_spear",
+      "required": false
+    },
+    {
+      "id": "epicfight:iron_dagger",
+      "required": false
+    },
+    {
+      "id": "epicfight:iron_tachi",
+      "required": false
+    },
+    {
+      "id": "epicfight:iron_spear",
+      "required": false
+    },
+    {
+      "id": "epicfight:golden_dagger",
+      "required": false
+    },
+    {
+      "id": "epicfight:golden_tachi",
+      "required": false
+    },
+    {
+      "id": "epicfight:golden_spear",
+      "required": false
+    },
+    {
+      "id": "epicfight:diamond_dagger",
+      "required": false
+    },
+    {
+      "id": "epicfight:diamond_tachi",
+      "required": false
+    },
+    {
+      "id": "epicfight:diamond_spear",
+      "required": false
+    },
+    {
+      "id": "epicfight:netherite_dagger",
+      "required": false
+    },
+    {
+      "id": "epicfight:netherite_tachi",
+      "required": false
+    },
+    {
+      "id": "epicfight:netherite_spear",
+      "required": false
+    },
+    {
+      "id": "epicfight:uchigatana",
+      "required": false
+    },
+    {
+      "id": "epicfight:bokken",
+      "required": false
+    },
+    {
+      "id": "epicfight:glove",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:bronze_estoc",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:bronze_katzbalger",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:bronze_pike",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:bronze_shortsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:bronze_stylet",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:copper_estoc",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:copper_katzbalger",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:copper_pike",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:copper_shortsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:copper_stylet",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:diamond_estoc",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:diamond_katzbalger",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:diamond_pike",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:diamond_shortsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:diamond_stylet",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:gold_estoc",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:gold_katzbalger",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:gold_pike",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:gold_shortsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:gold_stylet",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:heavy_crossbow",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:iron_estoc",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:iron_katzbalger",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:iron_pike",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:iron_shortsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:iron_stylet",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:longbow",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:messer_sword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:netherite_estoc",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:netherite_katzbalger",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:netherite_pike",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:netherite_shortsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:netherite_stylet",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:noble_sword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:pitchfork",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:silver_estoc",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:silver_katzbalger",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:silver_pike",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:silver_shortsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:silver_stylet",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:steel_estoc",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:steel_katzbalger",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:steel_pike",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:steel_shortsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:steel_stylet",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:stone_estoc",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:stone_katzbalger",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:stone_pike",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:stone_shortsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:stone_stylet",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:tin_estoc",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:tin_katzbalger",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:tin_pike",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:tin_shortsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:tin_stylet",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:wood_estoc",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:wood_katzbalger",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:wood_pike",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:wood_shortsword",
+      "required": false
+    },
+    {
+      "id": "magistuarmory:wood_stylet",
+      "required": false
+    }
+  ]
+}

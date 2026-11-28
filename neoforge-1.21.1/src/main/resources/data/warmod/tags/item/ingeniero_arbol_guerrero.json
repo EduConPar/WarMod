@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "forja:plan", "required": false },
+    { "id": "forja:forge_oil", "required": false },
+    { "id": "forja:forge_ember", "required": false },
+    { "id": "forja:incomplete_ember", "required": false }
+  ]
+}

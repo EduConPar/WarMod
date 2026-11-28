@@ -1,0 +1,9 @@
+{
+  "attributes": {
+    "common": {
+      "impact": 0.75,
+      "armor_negation": 15.0
+    }
+  },
+  "type": "epicfight:longsword"
+}

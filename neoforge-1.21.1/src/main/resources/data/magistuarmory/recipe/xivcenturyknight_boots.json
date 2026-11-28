@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:false"
+    }
+  ],
+  "pattern": [
+    "p p",
+    "l l"
+  ],
+  "key": {
+    "p": {
+      "tag": "c:plates/steel"
+    },
+    "l": {
+      "item": "minecraft:leather"
+    }
+  },
+  "result": {
+    "id": "magistuarmory:xivcenturyknight_boots",
+    "count": 1
+  }
+}

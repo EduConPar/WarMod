@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:false"
+    }
+  ],
+  "pattern": [
+    "pkp",
+    "ppp",
+    "ppp"
+  ],
+  "key": {
+    "k": {
+      "item": "magistuarmory:knight_chestplate"
+    },
+    "p": {
+      "tag": "c:plates/steel"
+    }
+  },
+  "result": {
+    "id": "magistuarmory:jousting_chestplate",
+    "count": 1
+  }
+}

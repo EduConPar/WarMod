@@ -1,0 +1,33 @@
+# gradle
+.gradle/
+build/
+out/
+# Nada de una regla `classes/` a secas: no hace falta —la salida de Gradle vive en build/, que ya
+# está ignorado— y además se tragaba en silencio el paquete de fuentes src/main/java/com/warmod/classes.
+
+# idea
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# vscode
+.settings/
+.vscode/
+bin/
+.classpath
+.project
+
+# macos
+*.DS_Store
+
+# entorno de pruebas
+# run-server/ estuvo versionado por error hasta el backport: eran 384 ficheros de mundo que cambiaban
+# en cada arranque. El mundo de Fabric 26.1 que había sigue en la rama fabric-26.1.
+run/
+run-server/
+run-client/
+
+# jars de dependencias: se descargan con `./gradlew setupLibs` (ver README)
+libs/*.jar
+sereneseasons-patch/libs/*.jar

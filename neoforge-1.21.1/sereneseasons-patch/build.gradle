@@ -1,0 +1,86 @@
+plugins {
+	// Mismo plugin que warMod. Aquí no se construye un mod: se recompilan doce clases de Serene
+	// Seasons contra el jar público y se reinyectan encima. Lo que hace falta de ModDevGradle es
+	// tener un Minecraft 1.21.1 de NeoForge en el classpath y poder aplicarle el access transformer.
+	id 'net.neoforged.moddev' version "${moddev_version}"
+}
+
+def sereneSeasonsJar = "SereneSeasons-neoforge-1.21.1-${sereneseasons_version}.jar"
+def patchedJar = "SereneSeasons-neoforge-1.21.1-${sereneseasons_version}+warmod.jar"
+
+// El jar parcheado se publica como artefacto de una configuración consumible, para que warMod lo
+// tome como dependencia de proyecto: así Gradle encadena las tareas solo y `clean build` funciona
+// de una sola pasada, sin tener que acordarse de construir el parche antes.
+configurations {
+	patched {
+		canBeConsumed = true
+		canBeResolved = false
+	}
+}
+
+repositories {
+	mavenCentral()
+	maven {
+		name = 'Modrinth'
+		url = 'https://api.modrinth.com/maven'
+		content { includeGroup 'maven.modrinth' }
+	}
+}
+
+neoForge {
+	version = project.neoforge_version
+	accessTransformers.from file('accesstransformer.cfg')
+}
+
+sourceSets {
+	// Las fuentes van en src/ tal cual, con la misma ruta de paquetes que en Serene Seasons, para
+	// que se vean al lado de las originales sin un src/main/java de por medio.
+	main {
+		java.srcDirs = ['src']
+		resources.srcDirs = []
+	}
+}
+
+dependencies {
+	// El jar público lo baja `./gradlew setupLibs` de warMod; se usa el mismo, sin duplicarlo.
+	compileOnly files("../libs/${sereneSeasonsJar}")
+	compileOnly files("libs/GlitchCore-neoforge-1.21.1-${glitchcore_version}.jar")
+	compileOnly "com.electronwill.night-config:core:${nightconfig_version}"
+	compileOnly "com.electronwill.night-config:toml:${nightconfig_version}"
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+	it.options.compilerArgs.addAll(['-Xmaxerrs', '500'])
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
+
+// El jar parcheado: se copia el público y se pisan las clases recompiladas, más el tag de biomas
+// que necesita la opción nearest_biome_color. Nada más del jar se toca.
+tasks.register('patchJar', Jar) {
+	description = 'Reinyecta las clases recompiladas sobre el jar público de Serene Seasons.'
+	group = 'build'
+	dependsOn tasks.named('classes')
+
+	def source = file("../libs/${sereneSeasonsJar}")
+	inputs.file(source)
+
+	archiveFileName = patchedJar
+	destinationDirectory = layout.buildDirectory.dir('patched')
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+	// Primero lo recompilado, luego el original: con EXCLUDE gana lo que entra antes.
+	from(sourceSets.main.output.classesDirs)
+	from(file('data/nearest_color_biomes.json')) {
+		into 'data/sereneseasons/tags/worldgen/biome'
+	}
+	from(zipTree(source))
+}
+
+artifacts {
+	patched tasks.named('patchJar')
+}

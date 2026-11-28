@@ -1,0 +1,7 @@
+{
+  "regexes": [
+    ".*_longsword",
+    ".*_bastardsword",
+    ".*_estoc"
+  ]
+}

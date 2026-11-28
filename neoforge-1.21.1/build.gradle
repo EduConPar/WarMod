@@ -1,0 +1,225 @@
+plugins {
+	// ModDevGradle: el plugin oficial de NeoForge. Sustituye a Loom, que era lo que usaba la
+	// versión de Fabric 26.1 (ver la rama fabric-26.1). NeoForge trabaja siempre con los nombres
+	// oficiales de Mojang, así que aquí tampoco hay `mappings` ni remapeo: el jar que sale de
+	// `jar` es el que se instala, igual que antes.
+	id 'net.neoforged.moddev' version "${moddev_version}"
+	id 'maven-publish'
+}
+
+def dynmapApiJar = 'DynmapCoreAPI-3.7.jar'
+def camerraptureJar = "Camerapture-${camerapture_version}+mc1.21.1-neoforge.jar"
+def ironsSpellbooksJar = "irons_spellbooks-1.21.1-${irons_spellbooks_version}.jar"
+def epicFightJar = "epic-fight-${epicfight_version}-mc1.21.1-neoforge.jar"
+def sableJar = 'sable-neoforge-1.21.1-2.0.5.jar'
+def sableCompanionJar = 'sable-companion-common-1.21.1-1.6.0.jar'
+def streamsReflowingJar = 'StreamsReflowing-1.21.1-neoforge-2.13.1.jar'
+def voicechatJar = "voicechat-neoforge-1.21.1-${voicechat_version}.jar"
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+}
+
+neoForge {
+	version = project.neoforge_version
+
+	runs {
+		// El servidor vive en su propia carpeta: si compartiera run/ con el cliente, los dos
+		// escribirían a la vez el mismo mundo, la misma config de Dynmap y el mismo log.
+		server {
+			server()
+			gameDirectory = file('run-server')
+		}
+
+		// La instancia de pruebas: mundo aparte, con bounty y Dynmap como jars en su carpeta de
+		// mods y warmod desde el classpath de desarrollo, para poder tocar código sin reempaquetar.
+		testServer {
+			server()
+			gameDirectory = file('../servidor')
+		}
+
+		// El cliente entra siempre como Capi y va derecho al servidor: esto es para probar, no para
+		// jugar de verdad, y pelearse con el menú y la cuenta cada vez sobra.
+		client {
+			client()
+			gameDirectory = file('run-client')
+			programArguments.addAll '--username', 'Capi', '--quickPlayMultiplayer', 'localhost'
+		}
+	}
+
+	mods {
+		warmod {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+dependencies {
+	// Dynmap: dependencia dura en tiempo de ejecución (ver "dependencies" en neoforge.mods.toml),
+	// solo compileOnly aquí. Dynmap NO publica build de NeoForge para ninguna versión: el jar que
+	// corre el servidor es el port propio de ../dynmap-neoforge. Lo único que warMod necesita para
+	// compilar es la API, que es agnóstica del loader; de ahí que baste con DynmapCoreAPI.
+	compileOnly files("libs/${dynmapApiJar}")
+
+	// Serene Seasons: opcional (ver "optional" en neoforge.mods.toml). Se comprueba en runtime con
+	// ModList. Se compila contra el jar PARCHEADO, no contra el público: el fork añade a
+	// ISeasonColorProvider los colores absolutos y el color del agua, y a SeasonSavedData el contador
+	// de ciclos, y de ahí salen el calendario y el degradado de color. Lo produce
+	// `./gradlew :sereneseasons-patch:patchJar` (ver sereneseasons-patch/README.md).
+	// Dependencia de proyecto, no una ruta de fichero: así Gradle sabe que hay que construir el
+	// parche antes de compilar warMod, y `./gradlew clean build` funciona de una sola pasada.
+	compileOnly project(path: ':sereneseasons-patch', configuration: 'patched')
+
+	// Camerapture: opcional, comprobado con ModList.
+	compileOnly files("libs/${camerraptureJar}")
+
+	// Iron's Spellbooks: opcional (ver "optional" en neoforge.mods.toml), comprobado con ModList.
+	// Hace falta para compilar porque el equipo inicial del mago inscribe hechizos de verdad en el
+	// Ironbound Tome, y eso pasa por su API (ISpellContainer, SpellRegistry). Todo lo demás que warMod
+	// toca de este mod —el atributo de maná, las armaduras, las mesas— va por id de registro y no
+	// necesita el jar; esto es la única parte que sí. Las referencias viven aisladas en
+	// com.warmod.compat.SpellbookCompat, que solo se carga si el mod está instalado.
+	compileOnly files("libs/${ironsSpellbooksJar}")
+
+	// Epic Fight: opcional. Hace falta para compilar porque warMod le cobra la stamina a cada golpe y
+	// da el descanso de hoguera, y eso pasa por su API (EpicFightEventHooks, PlayerPatch,
+	// WeaponCategory). Aislado en com.warmod.compat.EpicFightCompat, que solo se toca si está puesto.
+	compileOnly files("libs/${epicFightJar}")
+
+	// Sable (las físicas de Create Aeronautics): opcional. Hace falta para que el nexo de una compañía
+	// viaje dentro de una nave y proteja sus bloques. Aislado en com.warmod.compat.SableCompat y en
+	// SableAssemblyMixin, que solo se tocan si está puesto. La API de posiciones y cajas vive en el jar
+	// «companion», que Sable lleva dentro; aquí va suelto para poder compilar contra él.
+	compileOnly files("libs/${sableJar}", "libs/${sableCompanionJar}")
+
+	// Streams Reflowing: opcional. Solo para el parche de rendimiento de com.warmod.mixin.StreamsPrefetchMixin
+	// y StreamsSamplerMixin, que apuntan a sus clases internas (nombres ofuscados de la 2.13.1).
+	compileOnly files("libs/${streamsReflowingJar}")
+
+	// Simple Voice Chat: opcional. Cada party estrena un grupo de voz privado. Su API viaja dentro del
+	// jar del mod; las referencias viven aisladas en com.warmod.compat.VoiceChatCompat y VoiceChatPlugin.
+	compileOnly files("libs/${voicechatJar}")
+	// FancyMenu, para registrarle el elemento «Busto de personaje». Opcional en el juego: solo se toca
+	// si está cargado (ver client/fancymenu). Konkrete y Melody, porque sus clases asoman en la API.
+	compileOnly files("libs/fancymenu_neoforge_3.9.14_MC_1.21.1.jar", "libs/konkrete_neoforge_1.9.9_MC_1.21.jar", "libs/melody_neoforge_1.0.10_MC_1.21.jar")
+
+	// Tests de la lógica que no toca Minecraft: el estado de naciones y compañías, el correo y los
+	// contratos. Sin servidor de por medio, así que se prueban en segundos y sin cliente conectado.
+	testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	// En el juego estas dos las pone Minecraft; en los tests no hay Minecraft, así que se traen aparte.
+	// Gson va también en compilación: los tests de los árboles de habilidades leen sus JSON.
+	testRuntimeOnly 'org.slf4j:slf4j-api:2.0.9'
+	testImplementation 'com.google.code.gson:gson:2.10.1'
+}
+
+test {
+	useJUnitPlatform()
+}
+
+processResources {
+	inputs.property "version", project.version
+
+	filesMatching("META-INF/neoforge.mods.toml") {
+		expand "version": project.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+	// durante el backport: javac corta en 100 errores por defecto y eso oculta el resto
+	it.options.compilerArgs.addAll(['-Xmaxerrs', '2000'])
+}
+
+java {
+	withSourcesJar()
+
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
+
+jar {
+	inputs.property "archivesName", project.base.archivesName
+
+	from("LICENSE") {
+		rename { "${it}_${inputs.properties.archivesName}" }
+	}
+}
+
+// --- dependencias compileOnly -------------------------------------------------------------
+// No están en git (ver libs/README.md). Las de Modrinth se descargan verificando el SHA-1, para que
+// nadie compile contra un jar distinto del que corre el servidor.
+def externalLibs = [
+	[file: "SereneSeasons-neoforge-1.21.1-${sereneseasons_version}.jar",
+	 url : 'https://cdn.modrinth.com/data/e0bNACJD/versions/pHEgQQUE/SereneSeasons-neoforge-1.21.1-10.1.0.9.jar',
+	 sha1: '6b98eb4e64344bb8aba424187ed08bf04e59dccf'],
+	[file: epicFightJar,
+	 url : 'https://cdn.modrinth.com/data/vu3NZ5Ma/versions/8HHhJt6i/epic-fight-21.17.3.1-mc1.21.1-neoforge.jar',
+	 sha1: 'fb199b7bbea2fc402da28ab586e73f47e32f8fc0'],
+	[file: ironsSpellbooksJar,
+	 url : 'https://cdn.modrinth.com/data/s4OWxYQQ/versions/slKLosTb/irons_spellbooks-1.21.1-3.16.3.jar',
+	 sha1: 'e8832385c01db56b9fcb19c48fcedc76a3a70d92'],
+	[file: voicechatJar,
+	 url : 'https://cdn.modrinth.com/data/9eGKb6K1/versions/Dv1fH2I2/voicechat-neoforge-1.21.1-2.6.23.jar',
+	 sha1: 'e089e5e0499b59f870a0bf91d331e33f25feb0da'],
+	[file: camerraptureJar,
+	 url : 'https://cdn.modrinth.com/data/9dzLWnmZ/versions/bCB7PwmA/Camerapture-1.10.12%2Bmc1.21.1-neoforge.jar',
+	 sha1: '3db10aed46406980cab2fccc14fc48f915c30b92'],
+	// GlitchCore es la librería sobre la que está escrito Serene Seasons: hace falta para compilar
+	// el parche, no warMod. Por eso va a la carpeta del subproyecto.
+	[file: "sereneseasons-patch/libs/GlitchCore-neoforge-1.21.1-${glitchcore_version}.jar",
+	 url : 'https://cdn.modrinth.com/data/s3dmwKy5/versions/S2TfWrZR/GlitchCore-neoforge-1.21.1-2.1.0.2.jar',
+	 sha1: 'e3d4bb80a06f619be989ab529d0cd4e33e076943'],
+]
+
+tasks.register('setupLibs') {
+	description = 'Descarga las dependencias compileOnly de Modrinth (Serene Seasons, Camerapture, GlitchCore).'
+	group = 'build setup'
+
+	doLast {
+		externalLibs.each { lib ->
+			// lib.file puede llevar carpeta delante (las del subproyecto del parche)
+			def target = file(lib.file.contains('/') ? lib.file : "libs/${lib.file}")
+			target.parentFile.mkdirs()
+			if (target.exists() && sha1Of(target) == lib.sha1) {
+				logger.lifecycle("ya está: ${lib.file}")
+				return
+			}
+
+			logger.lifecycle("descargando ${lib.file}")
+			target.withOutputStream { out -> new URL(lib.url).withInputStream { i -> out << i } }
+			def got = sha1Of(target)
+			if (got != lib.sha1) {
+				target.delete()
+				throw new GradleException("SHA-1 no coincide en ${lib.file}: esperado ${lib.sha1}, obtenido ${got}")
+			}
+		}
+	}
+}
+
+static String sha1Of(File f) {
+	def md = java.security.MessageDigest.getInstance('SHA-1')
+	f.eachByte(64 * 1024) { buf, n -> md.update(buf, 0, n) }
+	md.digest().encodeHex().toString()
+}
+
+// compileJava necesita los jars: si faltan, avisa en vez de soltar 500 "cannot find symbol"
+tasks.named('compileJava') {
+	doFirst {
+		def missing = [dynmapApiJar, camerraptureJar, ironsSpellbooksJar, epicFightJar, sableJar, sableCompanionJar, streamsReflowingJar, voicechatJar].findAll { !file("libs/${it}").exists() }
+		if (missing) {
+			throw new GradleException("Faltan dependencias en libs/: ${missing.join(', ')}. Ver libs/README.md")
+		}
+	}
+}
+
+// Utilidad del backport: imprime el classpath de compilación para las herramientas de tools/
+tasks.register('printCompileClasspath') {
+	doLast { println sourceSets.main.compileClasspath.asPath }
+}

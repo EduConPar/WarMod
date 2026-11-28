@@ -1,0 +1,6 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "warmod:company_nexus", "required": false }
+  ]
+}

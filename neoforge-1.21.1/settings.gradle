@@ -1,0 +1,16 @@
+pluginManagement {
+	repositories {
+		maven {
+			name = 'NeoForged'
+			url = 'https://maven.neoforged.net/releases'
+		}
+		mavenCentral()
+		gradlePluginPortal()
+	}
+}
+
+rootProject.name = 'warmod'
+
+// El parche de Serene Seasons es un subproyecto: se construye con
+// `./gradlew :sereneseasons-patch:patchJar` y warMod compila contra su resultado.
+include 'sereneseasons-patch'

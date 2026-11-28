@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "#irons_spellbooks:armors/helmets", "required": false },
+    { "id": "#irons_spellbooks:armors/chestplates", "required": false },
+    { "id": "#irons_spellbooks:armors/leggings", "required": false },
+    { "id": "#irons_spellbooks:armors/boots", "required": false }
+  ]
+}

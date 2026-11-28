@@ -1,0 +1,9 @@
+{
+  "attributes": {
+    "common": {
+      "impact": 0.95,
+      "armor_negation": 10.0
+    }
+  },
+  "type": "epicfight:spear"
+}

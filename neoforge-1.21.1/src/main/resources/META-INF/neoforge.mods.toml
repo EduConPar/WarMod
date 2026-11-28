@@ -1,0 +1,102 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+issueTrackerURL="https://github.com/EduConPar/warmod/issues"
+
+[[mods]]
+modId="warmod"
+version="${version}"
+displayName="Warmod"
+logoFile="warmod.png"
+authors="capi"
+description='''
+Naciones, facciones, colonias y guerras entre jugadores sobre los marcadores de área de Dynmap, con una semana de gracia y protección gratis para las naciones nuevas. Compañías de mercenarios con contratos y correo, clases con árboles de habilidades, parties de hasta seis con barra de localización y grupo de voz, y una marca de combate que castiga desconectarse en mitad de una pelea. Incluye el calendario anual sincronizado con Serene Seasons.
+'''
+
+[[mixins]]
+config="warmod.mixins.json"
+
+[[dependencies.warmod]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.warmod]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"
+
+# Dynmap es dependencia dura: las naciones SON marcadores de área suyos. Ojo, Dynmap no publica
+# build de NeoForge; el jar que hay que instalar es el port de ../dynmap-neoforge.
+#
+# El rango arranca en 3.7-beta-8 y no en 3.7 a propósito: Dynmap publica en beta y, en el orden de
+# versiones de Maven, "3.7-beta-8" va ANTES que "3.7", así que un rango "[3.7,)" rechaza justamente
+# el jar que hay que usar.
+[[dependencies.warmod]]
+modId="dynmap"
+type="required"
+versionRange="[3.7-beta-8,)"
+ordering="AFTER"
+side="SERVER"
+
+[[dependencies.warmod]]
+modId="sereneseasons"
+type="optional"
+versionRange="[10.1,)"
+ordering="AFTER"
+side="BOTH"
+
+# Epic Fight: opcional. Sin él, Warmod no cobra stamina por golpe ni da el descanso de hoguera, y la
+# stamina por clase se ignora porque su atributo no existe.
+# Sable (físicas de Create Aeronautics): opcional. Con él, el nexo de una compañía puede plantarse en
+# una nave y viajar con ella.
+[[dependencies.warmod]]
+modId="sable"
+type="optional"
+versionRange="*"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.warmod]]
+modId="epicfight"
+type="optional"
+versionRange="*"
+ordering="AFTER"
+side="BOTH"
+
+# Iron's Spellbooks: opcional. Sin él, las clases siguen funcionando —el mago pierde el maná extra,
+# las armaduras reservadas y los hechizos del tomo, que es todo lo que ese mod aporta—.
+[[dependencies.warmod]]
+modId="irons_spellbooks"
+type="optional"
+versionRange="*"
+ordering="AFTER"
+side="BOTH"
+
+# Epic Knights. AFTER no es cosmético: Warmod sobrescribe sus recetas (las armas de acero y toda su
+# armadura) y quien carga después es quien gana, así que sin esto los overrides no se aplicarían.
+[[dependencies.warmod]]
+modId="magistuarmory"
+type="optional"
+versionRange="*"
+ordering="AFTER"
+side="BOTH"
+
+# Simple Voice Chat: opcional. Con él, al fundar una party se crea un grupo de voz privado para ella.
+[[dependencies.warmod]]
+modId="voicechat"
+type="optional"
+versionRange="*"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.warmod]]
+modId="camerapture"
+type="optional"
+versionRange="*"
+ordering="AFTER"
+side="BOTH"

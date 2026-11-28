@@ -1,0 +1,889 @@
+{
+  "class": "guerrero",
+  "title": "Árbol del guerrero",
+  "icon": "minecraft:iron_sword",
+  "nodes": [
+    {
+      "id": "maestria_armas",
+      "root": true,
+      "frame": "challenge",
+      "x": 0,
+      "y": 0,
+      "icon": "minecraft:iron_sword",
+      "title": "Maestría de armas",
+      "description": "Puedes usar las habilidades activas de las armas de Epic Fight. Viene con la clase de guerrero o al desbloquear este árbol."
+    },
+    {
+      "id": "rodar",
+      "requires": [
+        "maestria_armas"
+      ],
+      "x": -1.0,
+      "y": 1.05,
+      "cost": 1,
+      "frame": "goal",
+      "icon": "minecraft:feather",
+      "title": "Rodar",
+      "description": "Esquivas rodando. Excluye a Paso.",
+      "epicfight_skill": "epicfight:roll",
+      "texture": "epicfight:textures/gui/skills/dodge/roll.png",
+      "exclusive": "esquiva"
+    },
+    {
+      "id": "paso",
+      "requires": [
+        "maestria_armas"
+      ],
+      "x": 1.0,
+      "y": 1.05,
+      "cost": 1,
+      "frame": "goal",
+      "icon": "minecraft:leather_boots",
+      "title": "Paso",
+      "description": "Esquivas con un paso rápido. Excluye a Rodar.",
+      "epicfight_skill": "epicfight:step",
+      "texture": "epicfight:textures/gui/skills/dodge/step.png",
+      "exclusive": "esquiva"
+    },
+    {
+      "id": "tronco_vida",
+      "requires": [
+        "rodar",
+        "paso"
+      ],
+      "x": 0,
+      "y": 2.2,
+      "cost": 1,
+      "icon": "minecraft:golden_carrot",
+      "title": "+2 Vida",
+      "description": "",
+      "stats": {
+        "vida": 2
+      }
+    },
+    {
+      "id": "guard",
+      "requires": [
+        "tronco_vida"
+      ],
+      "x": 0,
+      "y": 3.4,
+      "cost": 1,
+      "frame": "goal",
+      "icon": "minecraft:iron_sword",
+      "title": "Guard",
+      "description": "Clic derecho para bloquear los ataques de frente. Mantener la guardia gasta más stamina.",
+      "epicfight_skill": "epicfight:guard",
+      "texture": "epicfight:textures/gui/skills/guard/guard.png"
+    },
+    {
+      "id": "impact_guard",
+      "requires": [
+        "guard"
+      ],
+      "x": 0.95,
+      "y": 4.3,
+      "cost": 1,
+      "frame": "goal",
+      "icon": "minecraft:iron_sword",
+      "title": "Impact Guard",
+      "description": "Bloquear cuesta menos stamina y aguanta explosiones, fuego, magia y proyectiles. Excluye a Parrying.",
+      "epicfight_skill": "epicfight:impact_guard",
+      "exclusive": "guardia",
+      "texture": "epicfight:textures/gui/skills/guard/impact_guard.png"
+    },
+    {
+      "id": "parrying",
+      "requires": [
+        "guard"
+      ],
+      "x": -0.95,
+      "y": 4.3,
+      "cost": 1,
+      "frame": "goal",
+      "icon": "minecraft:iron_sword",
+      "title": "Parrying",
+      "description": "Bloquear en el momento justo no gasta stamina y para los ataques a distancia. Excluye a Impact Guard.",
+      "epicfight_skill": "epicfight:parrying",
+      "exclusive": "guardia",
+      "texture": "epicfight:textures/gui/skills/guard/parrying.png"
+    },
+    {
+      "id": "res_1",
+      "requires": [
+        "impact_guard",
+        "parrying"
+      ],
+      "x": 0.0,
+      "y": 5.81,
+      "cost": 1,
+      "icon": "minecraft:shield",
+      "title": "+1 Resistencia",
+      "description": "",
+      "stats": {
+        "resistencia": 1
+      }
+    },
+    {
+      "id": "res_2",
+      "requires": [
+        "res_1"
+      ],
+      "x": 0.0,
+      "y": 6.42,
+      "cost": 1,
+      "icon": "minecraft:golden_apple",
+      "title": "+2 Stamina",
+      "description": "",
+      "stats": {
+        "stamina": 2
+      }
+    },
+    {
+      "id": "endurance",
+      "requires": [
+        "res_2"
+      ],
+      "x": 0.0,
+      "y": 7.05,
+      "cost": 1,
+      "frame": "task",
+      "icon": "minecraft:iron_sword",
+      "title": "Endurance",
+      "description": "Aguantas sin que te interrumpan mientras preparas un ataque, a cambio de stamina.",
+      "epicfight_skill": "epicfight:endurance",
+      "texture": "epicfight:textures/gui/skills/passive/endurance.png"
+    },
+    {
+      "id": "res_3",
+      "requires": [
+        "endurance"
+      ],
+      "x": 0.0,
+      "y": 7.67,
+      "cost": 1,
+      "icon": "minecraft:golden_carrot",
+      "title": "+2 Vida",
+      "description": "",
+      "stats": {
+        "vida": 2
+      }
+    },
+    {
+      "id": "res_4",
+      "requires": [
+        "res_3"
+      ],
+      "x": 0.0,
+      "y": 8.28,
+      "cost": 1,
+      "icon": "minecraft:shield",
+      "title": "+2 Resistencia",
+      "description": "",
+      "stats": {
+        "resistencia": 2
+      }
+    },
+    {
+      "id": "hypervitality",
+      "requires": [
+        "res_4"
+      ],
+      "x": 0.0,
+      "y": 8.91,
+      "cost": 1,
+      "frame": "task",
+      "icon": "minecraft:iron_sword",
+      "title": "Hyper Vitality",
+      "description": "Usa stamina en lugar de la carga del arma cuando no está llena.",
+      "epicfight_skill": "epicfight:hypervitality",
+      "texture": "epicfight:textures/gui/skills/passive/hypervitality.png"
+    },
+    {
+      "id": "res_5a",
+      "requires": [
+        "hypervitality"
+      ],
+      "x": -0.95,
+      "y": 9.52,
+      "cost": 1,
+      "icon": "minecraft:bow",
+      "title": "+2 Destreza",
+      "description": "",
+      "stats": {
+        "destreza": 2
+      },
+      "exclusive": "vigor"
+    },
+    {
+      "id": "res_5b",
+      "requires": [
+        "hypervitality"
+      ],
+      "x": 0.95,
+      "y": 9.52,
+      "cost": 1,
+      "icon": "minecraft:iron_axe",
+      "title": "+2 Fuerza",
+      "description": "",
+      "stats": {
+        "fuerza": 2
+      },
+      "exclusive": "vigor"
+    },
+    {
+      "id": "res_6",
+      "requires": [
+        "res_5a",
+        "res_5b"
+      ],
+      "x": 0.0,
+      "y": 10.13,
+      "cost": 1,
+      "icon": "minecraft:sugar",
+      "title": "+1 Recuperación",
+      "description": "",
+      "stats": {
+        "regeneracion": 1
+      }
+    },
+    {
+      "id": "res_7",
+      "requires": [
+        "res_6"
+      ],
+      "x": 0.0,
+      "y": 10.76,
+      "cost": 1,
+      "icon": "minecraft:shield",
+      "title": "+2 Resistencia",
+      "description": "",
+      "stats": {
+        "resistencia": 2
+      }
+    },
+    {
+      "id": "res_8",
+      "requires": [
+        "res_7"
+      ],
+      "x": 0.0,
+      "y": 11.37,
+      "cost": 1,
+      "icon": "minecraft:golden_apple",
+      "title": "+1 Stamina",
+      "description": "",
+      "stats": {
+        "stamina": 1
+      }
+    },
+    {
+      "id": "des_1",
+      "requires": [
+        "impact_guard",
+        "parrying"
+      ],
+      "x": -3.24,
+      "y": 6.11,
+      "cost": 1,
+      "icon": "minecraft:sugar",
+      "title": "+1 Recuperación",
+      "description": "",
+      "stats": {
+        "regeneracion": 1
+      }
+    },
+    {
+      "id": "des_2",
+      "requires": [
+        "des_1"
+      ],
+      "x": -3.84,
+      "y": 6.59,
+      "cost": 1,
+      "icon": "minecraft:golden_apple",
+      "title": "+2 Stamina",
+      "description": "",
+      "stats": {
+        "stamina": 2
+      }
+    },
+    {
+      "id": "swordmaster",
+      "requires": [
+        "des_2"
+      ],
+      "x": -4.37,
+      "y": 7.14,
+      "cost": 1,
+      "frame": "task",
+      "icon": "minecraft:iron_sword",
+      "title": "Swordmaster",
+      "description": "Atacas más rápido.",
+      "epicfight_skill": "epicfight:swordmaster",
+      "texture": "epicfight:textures/gui/skills/passive/swordmaster.png"
+    },
+    {
+      "id": "des_3",
+      "requires": [
+        "swordmaster",
+        "endurance"
+      ],
+      "x": -4.78,
+      "y": 7.8,
+      "cost": 1,
+      "icon": "minecraft:bow",
+      "title": "+2 Destreza",
+      "description": "",
+      "stats": {
+        "destreza": 2
+      }
+    },
+    {
+      "id": "des_4",
+      "requires": [
+        "des_3"
+      ],
+      "x": -5.0,
+      "y": 8.54,
+      "cost": 1,
+      "icon": "minecraft:sugar",
+      "title": "+2 Recuperación",
+      "description": "",
+      "stats": {
+        "regeneracion": 2
+      }
+    },
+    {
+      "id": "emergency_escape",
+      "requires": [
+        "des_4"
+      ],
+      "x": -5.01,
+      "y": 9.3,
+      "cost": 1,
+      "frame": "task",
+      "icon": "minecraft:iron_sword",
+      "title": "Emergency Escape",
+      "description": "Puedes esquivar aunque te estén golpeando o te falte stamina, y cancelar tus propios ataques.",
+      "epicfight_skill": "epicfight:emergency_escape",
+      "texture": "epicfight:textures/gui/skills/passive/emergency_escape.png"
+    },
+    {
+      "id": "des_5",
+      "requires": [
+        "emergency_escape"
+      ],
+      "x": -4.83,
+      "y": 10.04,
+      "cost": 1,
+      "icon": "minecraft:sugar",
+      "title": "+2 Recuperación",
+      "description": "",
+      "stats": {
+        "regeneracion": 2
+      }
+    },
+    {
+      "id": "des_6",
+      "requires": [
+        "des_5"
+      ],
+      "x": -4.5,
+      "y": 10.75,
+      "cost": 1,
+      "icon": "minecraft:bow",
+      "title": "+2 Destreza",
+      "description": "",
+      "stats": {
+        "destreza": 2
+      }
+    },
+    {
+      "id": "des_7",
+      "requires": [
+        "des_6"
+      ],
+      "x": -4.09,
+      "y": 11.38,
+      "cost": 1,
+      "icon": "minecraft:golden_apple",
+      "title": "+3 Stamina",
+      "description": "",
+      "stats": {
+        "stamina": 3
+      }
+    },
+    {
+      "id": "fue_1",
+      "requires": [
+        "guard"
+      ],
+      "x": 3.18,
+      "y": 6.07,
+      "cost": 1,
+      "icon": "minecraft:iron_axe",
+      "title": "+1 Fuerza",
+      "description": "",
+      "stats": {
+        "fuerza": 1
+      }
+    },
+    {
+      "id": "fue_2",
+      "requires": [
+        "fue_1"
+      ],
+      "x": 3.73,
+      "y": 6.49,
+      "cost": 1,
+      "icon": "minecraft:golden_carrot",
+      "title": "+2 Vida",
+      "description": "",
+      "stats": {
+        "vida": 2
+      }
+    },
+    {
+      "id": "fue_3",
+      "requires": [
+        "fue_2"
+      ],
+      "x": 4.24,
+      "y": 6.99,
+      "cost": 1,
+      "icon": "minecraft:golden_apple",
+      "title": "+2 Stamina",
+      "description": "",
+      "stats": {
+        "stamina": 2
+      }
+    },
+    {
+      "id": "berserker",
+      "requires": [
+        "fue_3"
+      ],
+      "x": 4.65,
+      "y": 7.55,
+      "cost": 1,
+      "frame": "task",
+      "icon": "minecraft:iron_sword",
+      "title": "Berserker",
+      "description": "Más daño y más velocidad de ataque cuanta menos vida te queda.",
+      "epicfight_skill": "epicfight:berserker",
+      "texture": "epicfight:textures/gui/skills/passive/berserker.png"
+    },
+    {
+      "id": "fue_4",
+      "requires": [
+        "berserker",
+        "endurance"
+      ],
+      "x": 4.93,
+      "y": 8.2,
+      "cost": 1,
+      "icon": "minecraft:iron_axe",
+      "title": "+2 Fuerza",
+      "description": "",
+      "stats": {
+        "fuerza": 2
+      }
+    },
+    {
+      "id": "fue_5",
+      "requires": [
+        "fue_4"
+      ],
+      "x": 5.03,
+      "y": 8.88,
+      "cost": 1,
+      "icon": "minecraft:golden_apple",
+      "title": "+2 Stamina",
+      "description": "",
+      "stats": {
+        "stamina": 2
+      }
+    },
+    {
+      "id": "forbidden_strength",
+      "requires": [
+        "fue_5"
+      ],
+      "x": 4.96,
+      "y": 9.58,
+      "cost": 1,
+      "frame": "task",
+      "icon": "minecraft:iron_sword",
+      "title": "Forbidden Strength",
+      "description": "Gastas vida en lugar de stamina cuando no te queda.",
+      "epicfight_skill": "epicfight:forbidden_strength",
+      "texture": "epicfight:textures/gui/skills/passive/forbidden_strength.png"
+    },
+    {
+      "id": "fue_6",
+      "requires": [
+        "forbidden_strength"
+      ],
+      "x": 4.75,
+      "y": 10.25,
+      "cost": 1,
+      "icon": "minecraft:shield",
+      "title": "+1 Resistencia",
+      "description": "",
+      "stats": {
+        "resistencia": 1
+      }
+    },
+    {
+      "id": "fue_7",
+      "requires": [
+        "fue_6"
+      ],
+      "x": 4.43,
+      "y": 10.87,
+      "cost": 1,
+      "icon": "minecraft:golden_apple",
+      "title": "+3 Stamina",
+      "description": "",
+      "stats": {
+        "stamina": 3
+      }
+    },
+    {
+      "id": "fue_8",
+      "requires": [
+        "fue_7"
+      ],
+      "x": 4.05,
+      "y": 11.44,
+      "cost": 1,
+      "icon": "minecraft:iron_axe",
+      "title": "+2 Fuerza",
+      "description": "",
+      "stats": {
+        "fuerza": 2
+      }
+    },
+    {
+      "id": "death_harvest",
+      "requires": [
+        "res_8"
+      ],
+      "x": 0.0,
+      "y": 11.98,
+      "cost": 1,
+      "frame": "challenge",
+      "icon": "minecraft:iron_sword",
+      "title": "Death Harvest",
+      "description": "Recuperas carga de arma al matar con una habilidad especial de arma.",
+      "epicfight_skill": "epicfight:death_harvest",
+      "texture": "epicfight:textures/gui/skills/passive/death_harvest.png"
+    },
+    {
+      "id": "phantom_ascent",
+      "requires": [
+        "des_7"
+      ],
+      "x": -3.62,
+      "y": 11.98,
+      "cost": 1,
+      "frame": "challenge",
+      "icon": "minecraft:iron_sword",
+      "title": "Phantom Ascent",
+      "description": "Puedes saltar varias veces en el aire.",
+      "epicfight_skill": "epicfight:phantom_ascent",
+      "texture": "epicfight:textures/gui/skills/mover/phantom_ascent.png"
+    },
+    {
+      "id": "demolition_leap",
+      "requires": [
+        "fue_8"
+      ],
+      "x": 3.62,
+      "y": 11.98,
+      "cost": 1,
+      "frame": "challenge",
+      "icon": "minecraft:iron_sword",
+      "title": "Demolition Leap",
+      "description": "Reúnes energía y te lanzas en la dirección que apuntes; el siguiente golpe de caída duele la mitad.",
+      "epicfight_skill": "epicfight:demolition_leap",
+      "texture": "epicfight:textures/gui/skills/mover/demolition_leap.png"
+    },
+    {
+      "id": "res_9a",
+      "requires": [
+        "death_harvest",
+        "demolition_leap"
+      ],
+      "x": 0.95,
+      "y": 13.19,
+      "cost": 1,
+      "icon": "minecraft:iron_axe",
+      "title": "+3 Fuerza",
+      "description": "",
+      "stats": {
+        "fuerza": 3
+      },
+      "exclusive": "cosecha"
+    },
+    {
+      "id": "res_9b",
+      "requires": [
+        "death_harvest",
+        "phantom_ascent"
+      ],
+      "x": -0.95,
+      "y": 13.19,
+      "cost": 1,
+      "icon": "minecraft:bow",
+      "title": "+3 Destreza",
+      "description": "",
+      "stats": {
+        "destreza": 3
+      },
+      "exclusive": "cosecha"
+    },
+    {
+      "id": "res_10",
+      "requires": [
+        "res_9a",
+        "res_9b"
+      ],
+      "x": 0.0,
+      "y": 14.39,
+      "cost": 1,
+      "icon": "minecraft:sugar",
+      "title": "+1 Recuperación",
+      "description": "",
+      "stats": {
+        "regeneracion": 1
+      }
+    },
+    {
+      "id": "res_11",
+      "requires": [
+        "res_10"
+      ],
+      "x": 0.0,
+      "y": 15.59,
+      "cost": 1,
+      "icon": "minecraft:shield",
+      "title": "+2 Resistencia",
+      "description": "",
+      "stats": {
+        "resistencia": 2
+      }
+    },
+    {
+      "id": "res_12",
+      "requires": [
+        "res_11"
+      ],
+      "x": 0.0,
+      "y": 16.79,
+      "cost": 1,
+      "icon": "minecraft:golden_apple",
+      "title": "+2 Stamina",
+      "description": "",
+      "stats": {
+        "stamina": 2
+      }
+    },
+    {
+      "id": "res_13",
+      "requires": [
+        "res_12"
+      ],
+      "x": 0.0,
+      "y": 17.99,
+      "cost": 1,
+      "icon": "minecraft:shield",
+      "title": "+3 Resistencia",
+      "description": "",
+      "stats": {
+        "resistencia": 3
+      }
+    },
+    {
+      "id": "des_8",
+      "requires": [
+        "phantom_ascent"
+      ],
+      "x": -4.15,
+      "y": 12.9,
+      "cost": 1,
+      "icon": "minecraft:shield",
+      "title": "+1 Resistencia",
+      "description": "",
+      "stats": {
+        "resistencia": 1
+      }
+    },
+    {
+      "id": "des_9",
+      "requires": [
+        "des_8"
+      ],
+      "x": -4.58,
+      "y": 13.88,
+      "cost": 1,
+      "icon": "minecraft:golden_carrot",
+      "title": "+2 Vida",
+      "description": "",
+      "stats": {
+        "vida": 2
+      }
+    },
+    {
+      "id": "des_10",
+      "requires": [
+        "des_9"
+      ],
+      "x": -4.83,
+      "y": 14.92,
+      "cost": 1,
+      "icon": "minecraft:bow",
+      "title": "+1 Destreza",
+      "description": "",
+      "stats": {
+        "destreza": 1
+      }
+    },
+    {
+      "id": "des_11",
+      "requires": [
+        "des_10"
+      ],
+      "x": -4.86,
+      "y": 15.98,
+      "cost": 1,
+      "icon": "minecraft:golden_apple",
+      "title": "+2 Stamina",
+      "description": "",
+      "stats": {
+        "stamina": 2
+      }
+    },
+    {
+      "id": "des_12",
+      "requires": [
+        "des_11"
+      ],
+      "x": -4.64,
+      "y": 17.02,
+      "cost": 1,
+      "icon": "minecraft:golden_apple",
+      "title": "+3 Stamina",
+      "description": "",
+      "stats": {
+        "stamina": 3
+      }
+    },
+    {
+      "id": "revelation",
+      "requires": [
+        "des_12"
+      ],
+      "x": -4.21,
+      "y": 17.99,
+      "cost": 1,
+      "frame": "challenge",
+      "icon": "minecraft:iron_sword",
+      "title": "Revelation",
+      "description": "Bloquear, parar y esquivar acumula Revelación; al llenarla, tus golpes buscan el punto débil.",
+      "epicfight_skill": "epicfight:revelation",
+      "texture": "epicfight:textures/gui/skills/identity/revelation.png"
+    },
+    {
+      "id": "fue_9",
+      "requires": [
+        "demolition_leap"
+      ],
+      "x": 4.15,
+      "y": 12.9,
+      "cost": 1,
+      "icon": "minecraft:shield",
+      "title": "+1 Resistencia",
+      "description": "",
+      "stats": {
+        "resistencia": 1
+      }
+    },
+    {
+      "id": "fue_10",
+      "requires": [
+        "fue_9"
+      ],
+      "x": 4.58,
+      "y": 13.88,
+      "cost": 1,
+      "icon": "minecraft:sugar",
+      "title": "+2 Recuperación",
+      "description": "",
+      "stats": {
+        "regeneracion": 2
+      }
+    },
+    {
+      "id": "fue_11",
+      "requires": [
+        "fue_10"
+      ],
+      "x": 4.83,
+      "y": 14.92,
+      "cost": 1,
+      "icon": "minecraft:golden_apple",
+      "title": "+2 Stamina",
+      "description": "",
+      "stats": {
+        "stamina": 2
+      }
+    },
+    {
+      "id": "fue_12",
+      "requires": [
+        "fue_11"
+      ],
+      "x": 4.86,
+      "y": 15.98,
+      "cost": 1,
+      "icon": "minecraft:golden_carrot",
+      "title": "+2 Vida",
+      "description": "",
+      "stats": {
+        "vida": 2
+      }
+    },
+    {
+      "id": "fue_13",
+      "requires": [
+        "fue_12"
+      ],
+      "x": 4.64,
+      "y": 17.02,
+      "cost": 1,
+      "icon": "minecraft:iron_axe",
+      "title": "+2 Fuerza",
+      "description": "",
+      "stats": {
+        "fuerza": 2
+      }
+    },
+    {
+      "id": "meteor_slam",
+      "requires": [
+        "fue_13"
+      ],
+      "x": 4.21,
+      "y": 17.99,
+      "cost": 1,
+      "frame": "challenge",
+      "icon": "minecraft:iron_sword",
+      "title": "Meteor Slam",
+      "description": "Te estrellas contra el suelo; cuanto más alto, más daño y más stamina cuesta.",
+      "epicfight_skill": "epicfight:meteor_slam",
+      "texture": "epicfight:textures/gui/skills/identity/meteor_slam.png"
+    }
+  ]
+}

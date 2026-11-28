@@ -1,0 +1,9 @@
+{
+  "attributes": {
+    "common": {
+      "impact": 1.7,
+      "armor_negation": 20.0
+    }
+  },
+  "type": "epicfight:greatsword"
+}

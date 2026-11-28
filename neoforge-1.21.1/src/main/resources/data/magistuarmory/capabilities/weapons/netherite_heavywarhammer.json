@@ -1,0 +1,9 @@
+{
+  "attributes": {
+    "common": {
+      "impact": 1.9,
+      "armor_negation": 35.0
+    }
+  },
+  "type": "epicfight:axe"
+}

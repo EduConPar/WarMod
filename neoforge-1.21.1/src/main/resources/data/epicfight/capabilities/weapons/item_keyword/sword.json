@@ -1,0 +1,7 @@
+{
+  "regexes": [
+    ".*_sword",
+    ".*_shortsword",
+    ".*_katzbalger"
+  ]
+}

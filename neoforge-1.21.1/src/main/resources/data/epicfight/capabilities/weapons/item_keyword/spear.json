@@ -1,0 +1,11 @@
+{
+  "regexes": [
+    ".*_spear",
+    ".*_pike",
+    ".*_ranseur",
+    ".*_ahlspiess",
+    ".*_chivalrylance",
+    ".*_guisarme",
+    ".*pitchfork"
+  ]
+}

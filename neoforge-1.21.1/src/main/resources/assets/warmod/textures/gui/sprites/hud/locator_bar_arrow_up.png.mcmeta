@@ -1,0 +1,9 @@
+{
+  "animation": {
+    "height": 5,
+    "frames": [
+      { "index": 0, "time": 10 },
+      { "index": 1, "time": 4 }
+    ]
+  }
+}

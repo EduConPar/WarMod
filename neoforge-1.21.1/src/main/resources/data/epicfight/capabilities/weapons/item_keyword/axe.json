@@ -1,0 +1,10 @@
+{
+  "regexes": [
+    ".*_axe",
+    ".*_heavymace",
+    ".*_heavywarhammer",
+    ".*morgenstern",
+    ".*club",
+    ".*blacksmith_hammer"
+  ]
+}

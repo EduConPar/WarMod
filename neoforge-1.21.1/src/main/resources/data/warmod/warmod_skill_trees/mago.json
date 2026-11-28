@@ -1,0 +1,647 @@
+{
+  "class": "mago",
+  "title": "Árbol del mago",
+  "icon": "irons_spellbooks:inscription_table",
+  "nodes": [
+    {
+      "id": "mesas_arcanas",
+      "root": true,
+      "frame": "challenge",
+      "x": 0,
+      "y": 0,
+      "icon": "irons_spellbooks:inscription_table",
+      "title": "Mesas arcanas",
+      "description": "Puedes usar las mesas de Iron's Spellbooks. Viene con la clase de mago o al desbloquear este árbol."
+    },
+    {
+      "id": "fire_poder",
+      "requires": "mesas_arcanas",
+      "x": 0.0,
+      "y": -2.0,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:fire_rune",
+      "title": "+1 Poder de Fuego",
+      "description": "Tus hechizos de fuego hacen más daño.",
+      "stats": {
+        "poder:fire": 1
+      }
+    },
+    {
+      "id": "fire_mana",
+      "requires": "fire_poder",
+      "x": 0.39,
+      "y": -3.18,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:mana_upgrade_orb",
+      "title": "+1 Maná",
+      "description": "Más maná máximo.",
+      "stats": {
+        "mana": 1
+      }
+    },
+    {
+      "id": "fire_poder2",
+      "requires": "fire_mana",
+      "x": 0.0,
+      "y": -4.4,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:fire_rune",
+      "title": "+1 Poder de Fuego",
+      "description": "Tus hechizos de fuego hacen más daño.",
+      "stats": {
+        "poder:fire": 1
+      }
+    },
+    {
+      "id": "fire_carisma",
+      "requires": "fire_poder2",
+      "x": -0.68,
+      "y": -5.56,
+      "cost": 1,
+      "frame": "task",
+      "icon": "minecraft:amethyst_shard",
+      "title": "+1 Carisma",
+      "description": "Regeneras el maná más deprisa.",
+      "stats": {
+        "carisma": 1
+      }
+    },
+    {
+      "id": "fire_poder3",
+      "requires": "fire_carisma",
+      "x": 0.0,
+      "y": -6.8,
+      "cost": 2,
+      "frame": "goal",
+      "icon": "irons_spellbooks:fire_rune",
+      "title": "+2 Poder de Fuego",
+      "description": "Tus hechizos de fuego hacen mucho más daño.",
+      "stats": {
+        "poder:fire": 2
+      }
+    },
+    {
+      "id": "ice_poder",
+      "requires": "mesas_arcanas",
+      "x": 1.29,
+      "y": -1.53,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:ice_rune",
+      "title": "+1 Poder de Hielo",
+      "description": "Tus hechizos de hielo hacen más daño.",
+      "stats": {
+        "poder:ice": 1
+      }
+    },
+    {
+      "id": "ice_mana",
+      "requires": "ice_poder",
+      "x": 2.34,
+      "y": -2.18,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:mana_upgrade_orb",
+      "title": "+1 Maná",
+      "description": "Más maná máximo.",
+      "stats": {
+        "mana": 1
+      }
+    },
+    {
+      "id": "ice_poder2",
+      "requires": "ice_mana",
+      "x": 2.83,
+      "y": -3.37,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:ice_rune",
+      "title": "+1 Poder de Hielo",
+      "description": "Tus hechizos de hielo hacen más daño.",
+      "stats": {
+        "poder:ice": 1
+      }
+    },
+    {
+      "id": "ice_carisma",
+      "requires": "ice_poder2",
+      "x": 3.05,
+      "y": -4.7,
+      "cost": 1,
+      "frame": "task",
+      "icon": "minecraft:amethyst_shard",
+      "title": "+1 Carisma",
+      "description": "Regeneras el maná más deprisa.",
+      "stats": {
+        "carisma": 1
+      }
+    },
+    {
+      "id": "ice_poder3",
+      "requires": "ice_carisma",
+      "x": 4.37,
+      "y": -5.21,
+      "cost": 2,
+      "frame": "goal",
+      "icon": "irons_spellbooks:ice_rune",
+      "title": "+2 Poder de Hielo",
+      "description": "Tus hechizos de hielo hacen mucho más daño.",
+      "stats": {
+        "poder:ice": 2
+      }
+    },
+    {
+      "id": "lightning_poder",
+      "requires": "mesas_arcanas",
+      "x": 1.97,
+      "y": -0.35,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:lightning_rune",
+      "title": "+1 Poder de Rayo",
+      "description": "Tus hechizos de rayo hacen más daño.",
+      "stats": {
+        "poder:lightning": 1
+      }
+    },
+    {
+      "id": "lightning_mana",
+      "requires": "lightning_poder",
+      "x": 3.2,
+      "y": -0.17,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:mana_upgrade_orb",
+      "title": "+1 Maná",
+      "description": "Más maná máximo.",
+      "stats": {
+        "mana": 1
+      }
+    },
+    {
+      "id": "lightning_poder2",
+      "requires": "lightning_mana",
+      "x": 4.33,
+      "y": -0.76,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:lightning_rune",
+      "title": "+1 Poder de Rayo",
+      "description": "Tus hechizos de rayo hacen más daño.",
+      "stats": {
+        "poder:lightning": 1
+      }
+    },
+    {
+      "id": "lightning_carisma",
+      "requires": "lightning_poder2",
+      "x": 5.36,
+      "y": -1.64,
+      "cost": 1,
+      "frame": "task",
+      "icon": "minecraft:amethyst_shard",
+      "title": "+1 Carisma",
+      "description": "Regeneras el maná más deprisa.",
+      "stats": {
+        "carisma": 1
+      }
+    },
+    {
+      "id": "lightning_poder3",
+      "requires": "lightning_carisma",
+      "x": 6.7,
+      "y": -1.18,
+      "cost": 2,
+      "frame": "goal",
+      "icon": "irons_spellbooks:lightning_rune",
+      "title": "+2 Poder de Rayo",
+      "description": "Tus hechizos de rayo hacen mucho más daño.",
+      "stats": {
+        "poder:lightning": 2
+      }
+    },
+    {
+      "id": "holy_poder",
+      "requires": "mesas_arcanas",
+      "x": 1.73,
+      "y": 1.0,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:holy_rune",
+      "title": "+1 Poder de Sagrada",
+      "description": "Tus hechizos de sagrada hacen más daño.",
+      "stats": {
+        "poder:holy": 1
+      }
+    },
+    {
+      "id": "holy_mana",
+      "requires": "holy_poder",
+      "x": 2.56,
+      "y": 1.93,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:mana_upgrade_orb",
+      "title": "+1 Maná",
+      "description": "Más maná máximo.",
+      "stats": {
+        "mana": 1
+      }
+    },
+    {
+      "id": "holy_poder2",
+      "requires": "holy_mana",
+      "x": 3.81,
+      "y": 2.2,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:holy_rune",
+      "title": "+1 Poder de Sagrada",
+      "description": "Tus hechizos de sagrada hacen más daño.",
+      "stats": {
+        "poder:holy": 1
+      }
+    },
+    {
+      "id": "holy_carisma",
+      "requires": "holy_poder2",
+      "x": 5.15,
+      "y": 2.19,
+      "cost": 1,
+      "frame": "task",
+      "icon": "minecraft:amethyst_shard",
+      "title": "+1 Carisma",
+      "description": "Regeneras el maná más deprisa.",
+      "stats": {
+        "carisma": 1
+      }
+    },
+    {
+      "id": "holy_poder3",
+      "requires": "holy_carisma",
+      "x": 5.89,
+      "y": 3.4,
+      "cost": 2,
+      "frame": "goal",
+      "icon": "irons_spellbooks:holy_rune",
+      "title": "+2 Poder de Sagrada",
+      "description": "Tus hechizos de sagrada hacen mucho más daño.",
+      "stats": {
+        "poder:holy": 2
+      }
+    },
+    {
+      "id": "ender_poder",
+      "requires": "mesas_arcanas",
+      "x": 0.68,
+      "y": 1.88,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:ender_rune",
+      "title": "+1 Poder de Ender",
+      "description": "Tus hechizos de ender hacen más daño.",
+      "stats": {
+        "poder:ender": 1
+      }
+    },
+    {
+      "id": "ender_mana",
+      "requires": "ender_poder",
+      "x": 0.72,
+      "y": 3.12,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:mana_upgrade_orb",
+      "title": "+1 Maná",
+      "description": "Más maná máximo.",
+      "stats": {
+        "mana": 1
+      }
+    },
+    {
+      "id": "ender_poder2",
+      "requires": "ender_mana",
+      "x": 1.5,
+      "y": 4.13,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:ender_rune",
+      "title": "+1 Poder de Ender",
+      "description": "Tus hechizos de ender hacen más daño.",
+      "stats": {
+        "poder:ender": 1
+      }
+    },
+    {
+      "id": "ender_carisma",
+      "requires": "ender_poder2",
+      "x": 2.54,
+      "y": 4.99,
+      "cost": 1,
+      "frame": "task",
+      "icon": "minecraft:amethyst_shard",
+      "title": "+1 Carisma",
+      "description": "Regeneras el maná más deprisa.",
+      "stats": {
+        "carisma": 1
+      }
+    },
+    {
+      "id": "ender_poder3",
+      "requires": "ender_carisma",
+      "x": 2.33,
+      "y": 6.39,
+      "cost": 2,
+      "frame": "goal",
+      "icon": "irons_spellbooks:ender_rune",
+      "title": "+2 Poder de Ender",
+      "description": "Tus hechizos de ender hacen mucho más daño.",
+      "stats": {
+        "poder:ender": 2
+      }
+    },
+    {
+      "id": "blood_poder",
+      "requires": "mesas_arcanas",
+      "x": -0.68,
+      "y": 1.88,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:blood_rune",
+      "title": "+1 Poder de Sangre",
+      "description": "Tus hechizos de sangre hacen más daño.",
+      "stats": {
+        "poder:blood": 1
+      }
+    },
+    {
+      "id": "blood_mana",
+      "requires": "blood_poder",
+      "x": -1.45,
+      "y": 2.85,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:mana_upgrade_orb",
+      "title": "+1 Maná",
+      "description": "Más maná máximo.",
+      "stats": {
+        "mana": 1
+      }
+    },
+    {
+      "id": "blood_poder2",
+      "requires": "blood_mana",
+      "x": -1.5,
+      "y": 4.13,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:blood_rune",
+      "title": "+1 Poder de Sangre",
+      "description": "Tus hechizos de sangre hacen más daño.",
+      "stats": {
+        "poder:blood": 1
+      }
+    },
+    {
+      "id": "blood_carisma",
+      "requires": "blood_poder2",
+      "x": -1.26,
+      "y": 5.46,
+      "cost": 1,
+      "frame": "task",
+      "icon": "minecraft:amethyst_shard",
+      "title": "+1 Carisma",
+      "description": "Regeneras el maná más deprisa.",
+      "stats": {
+        "carisma": 1
+      }
+    },
+    {
+      "id": "blood_poder3",
+      "requires": "blood_carisma",
+      "x": -2.33,
+      "y": 6.39,
+      "cost": 2,
+      "frame": "goal",
+      "icon": "irons_spellbooks:blood_rune",
+      "title": "+2 Poder de Sangre",
+      "description": "Tus hechizos de sangre hacen mucho más daño.",
+      "stats": {
+        "poder:blood": 2
+      }
+    },
+    {
+      "id": "evocation_poder",
+      "requires": "mesas_arcanas",
+      "x": -1.73,
+      "y": 1.0,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:evocation_rune",
+      "title": "+1 Poder de Evocación",
+      "description": "Tus hechizos de evocación hacen más daño.",
+      "stats": {
+        "poder:evocation": 1
+      }
+    },
+    {
+      "id": "evocation_mana",
+      "requires": "evocation_poder",
+      "x": -2.95,
+      "y": 1.25,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:mana_upgrade_orb",
+      "title": "+1 Maná",
+      "description": "Más maná máximo.",
+      "stats": {
+        "mana": 1
+      }
+    },
+    {
+      "id": "evocation_poder2",
+      "requires": "evocation_mana",
+      "x": -3.81,
+      "y": 2.2,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:evocation_rune",
+      "title": "+1 Poder de Evocación",
+      "description": "Tus hechizos de evocación hacen más daño.",
+      "stats": {
+        "poder:evocation": 1
+      }
+    },
+    {
+      "id": "evocation_carisma",
+      "requires": "evocation_poder2",
+      "x": -4.47,
+      "y": 3.37,
+      "cost": 1,
+      "frame": "task",
+      "icon": "minecraft:amethyst_shard",
+      "title": "+1 Carisma",
+      "description": "Regeneras el maná más deprisa.",
+      "stats": {
+        "carisma": 1
+      }
+    },
+    {
+      "id": "evocation_poder3",
+      "requires": "evocation_carisma",
+      "x": -5.89,
+      "y": 3.4,
+      "cost": 2,
+      "frame": "goal",
+      "icon": "irons_spellbooks:evocation_rune",
+      "title": "+2 Poder de Evocación",
+      "description": "Tus hechizos de evocación hacen mucho más daño.",
+      "stats": {
+        "poder:evocation": 2
+      }
+    },
+    {
+      "id": "nature_poder",
+      "requires": "mesas_arcanas",
+      "x": -1.97,
+      "y": -0.35,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:nature_rune",
+      "title": "+1 Poder de Naturaleza",
+      "description": "Tus hechizos de naturaleza hacen más daño.",
+      "stats": {
+        "poder:nature": 1
+      }
+    },
+    {
+      "id": "nature_mana",
+      "requires": "nature_poder",
+      "x": -3.06,
+      "y": -0.94,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:mana_upgrade_orb",
+      "title": "+1 Maná",
+      "description": "Más maná máximo.",
+      "stats": {
+        "mana": 1
+      }
+    },
+    {
+      "id": "nature_poder2",
+      "requires": "nature_mana",
+      "x": -4.33,
+      "y": -0.76,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:nature_rune",
+      "title": "+1 Poder de Naturaleza",
+      "description": "Tus hechizos de naturaleza hacen más daño.",
+      "stats": {
+        "poder:nature": 1
+      }
+    },
+    {
+      "id": "nature_carisma",
+      "requires": "nature_poder2",
+      "x": -5.59,
+      "y": -0.29,
+      "cost": 1,
+      "frame": "task",
+      "icon": "minecraft:amethyst_shard",
+      "title": "+1 Carisma",
+      "description": "Regeneras el maná más deprisa.",
+      "stats": {
+        "carisma": 1
+      }
+    },
+    {
+      "id": "nature_poder3",
+      "requires": "nature_carisma",
+      "x": -6.7,
+      "y": -1.18,
+      "cost": 2,
+      "frame": "goal",
+      "icon": "irons_spellbooks:nature_rune",
+      "title": "+2 Poder de Naturaleza",
+      "description": "Tus hechizos de naturaleza hacen mucho más daño.",
+      "stats": {
+        "poder:nature": 2
+      }
+    },
+    {
+      "id": "eldritch_poder",
+      "requires": "mesas_arcanas",
+      "x": -1.29,
+      "y": -1.53,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:eldritch_manuscript",
+      "title": "+1 Poder de Arcana",
+      "description": "Tus hechizos de arcana hacen más daño.",
+      "stats": {
+        "poder:eldritch": 1
+      }
+    },
+    {
+      "id": "eldritch_mana",
+      "requires": "eldritch_poder",
+      "x": -1.74,
+      "y": -2.68,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:mana_upgrade_orb",
+      "title": "+1 Maná",
+      "description": "Más maná máximo.",
+      "stats": {
+        "mana": 1
+      }
+    },
+    {
+      "id": "eldritch_poder2",
+      "requires": "eldritch_mana",
+      "x": -2.83,
+      "y": -3.37,
+      "cost": 1,
+      "frame": "task",
+      "icon": "irons_spellbooks:eldritch_manuscript",
+      "title": "+1 Poder de Arcana",
+      "description": "Tus hechizos de arcana hacen más daño.",
+      "stats": {
+        "poder:eldritch": 1
+      }
+    },
+    {
+      "id": "eldritch_carisma",
+      "requires": "eldritch_poder2",
+      "x": -4.1,
+      "y": -3.82,
+      "cost": 1,
+      "frame": "task",
+      "icon": "minecraft:amethyst_shard",
+      "title": "+1 Carisma",
+      "description": "Regeneras el maná más deprisa.",
+      "stats": {
+        "carisma": 1
+      }
+    },
+    {
+      "id": "eldritch_poder3",
+      "requires": "eldritch_carisma",
+      "x": -4.37,
+      "y": -5.21,
+      "cost": 2,
+      "frame": "goal",
+      "icon": "irons_spellbooks:eldritch_manuscript",
+      "title": "+2 Poder de Arcana",
+      "description": "Tus hechizos de arcana hacen mucho más daño.",
+      "stats": {
+        "poder:eldritch": 2
+      }
+    }
+  ]
+}

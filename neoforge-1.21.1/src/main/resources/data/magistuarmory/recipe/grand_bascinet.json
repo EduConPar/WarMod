@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:false"
+    }
+  ],
+  "pattern": [
+    "pnp",
+    "ppp"
+  ],
+  "key": {
+    "p": {
+      "tag": "c:plates/steel"
+    },
+    "n": {
+      "item": "magistuarmory:norman_helmet"
+    }
+  },
+  "result": {
+    "id": "magistuarmory:grand_bascinet",
+    "count": 1
+  }
+}

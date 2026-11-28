@@ -1,0 +1,6 @@
+{
+  "regexes": [
+    ".*_dagger",
+    ".*_stylet"
+  ]
+}

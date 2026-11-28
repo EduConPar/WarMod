@@ -1,0 +1,11 @@
+{
+  "regexes": [
+    ".*_greatsword",
+    ".*_zweihander",
+    ".*_claymore",
+    ".*_flamebladedsword",
+    ".*_concavehalberd",
+    ".*_lochaberaxe",
+    ".*_lucernhammer"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.warmod.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.warmod.mixin.WarModMixinPlugin",
+  "mixins": [
+    "AttackResultGuardMixin",
+    "ClassCraftingMixin",
+    "CosmeticArmorSlotMixin",
+    "CosmeticCarArmorSlotMixin",
+    "CraftingResultSlotMixin",
+    "CraftingScreenHandlerMixin",
+    "EntityExplosionMixin",
+    "ItemEntityMixin",
+    "PassiveContainerFilterMixin",
+    "PassiveSkillLimitMixin",
+    "PassiveSkillStatsMixin",
+    "PermissionApiFallbackMixin",
+    "PlayerScreenHandlerMixin",
+    "SableAssemblyMixin",
+    "ServerPlayNetworkHandlerMixin",
+    "SkillBookMixin",
+    "StreamsPrefetchMixin",
+    "StreamsRiverEngineAccessor",
+    "StreamsSamplerMixin",
+    "WorldMixin"
+  ],
+  "client": [
+    "client.BattleModeGuiMixin",
+    "client.ClimbHotbarMixin",
+    "client.ManaBarMixin",
+    "client.ModeSwitchMessageMixin",
+    "client.SeasonColorUtilMixin",
+    "client.SkillBookScreenMixin",
+    "client.SeasonHandlerClientMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

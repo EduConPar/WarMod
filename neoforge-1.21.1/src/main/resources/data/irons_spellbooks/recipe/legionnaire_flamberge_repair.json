@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:smithing_transform",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:false"
+    }
+  ],
+  "addition": {
+    "tag": "c:ingots/pyrium"
+  },
+  "base": {
+    "item": "irons_spellbooks:keeper_flamberge"
+  },
+  "result": {
+    "count": 1,
+    "id": "irons_spellbooks:legionnaire_flamberge"
+  },
+  "template": {
+    "item": "irons_spellbooks:timeless_slurry"
+  }
+}

@@ -1,0 +1,21 @@
+# Warmod 0.3.3
+
+- **`/clase elegir` now works alongside *Character Creator* (personajes).** Before, it was disabled whenever that mod was installed. Now Warmod still checks the weapon or spells, and then hands the choice to Character Creator, which creates the character in the slot being chosen.
+- **The class screen can be a FancyMenu screen.** Set the new config option **`classScreenFancyMenuGui`** to the name of a FancyMenu custom GUI. When a player has to choose a class, the server tells their client to open that screen on top of the class page.
+  - Clients without FancyMenu, or without a screen of that name, keep the classic chest menu.
+  - Leave it empty (the default) to keep the chest menu for everyone.
+- **Any server menu can be replaced by a FancyMenu screen** — Warmod's, Character Creator's, Bounty's or any other mod's — without touching its logic.
+  - New config option **`fancyMenuScreens`** maps a menu key to a FancyMenu custom GUI. Keys ending in `*` match every key that starts the same way.
+  - While such a menu is open, each slot's item, count, name and lore are copied into FancyMenu variables (`pantalla_N_objeto`, `pantalla_N_nombre`, …).
+  - Screen buttons act on the menu with `/pantalla clic <slot> [derecho|shift]`, `/pantalla texto <text>` and `/pantalla cerrar`.
+  - `/pantalla claves` (admins) shows the key of every menu you open.
+  - Multi-page menus (nations, companies, war chronicle, contracts, class choice) have one key per page. Other mods can give their own keys with a public `fancyMenuKey()` method; they don't need to depend on Warmod.
+- **Each new class gets a new spell list.** The mage's 6 spells are rerolled every time a player receives a class's starting kit, so each new character chooses from different spells. Logging out and back in still doesn't reroll them.
+- **New command `/warmod recargar`** (alias `/warmod reload`, admins only): reloads `config/warmod.json` without restarting the server.
+  - It reapplies the settings that are otherwise read only at startup: nation grace, language, Epic Fight stamina costs and game rules, and the engineer's Create and skill-tree settings.
+  - The `enable…` switches still need a restart; the command tells you if you changed one.
+  - If the file has a typo, the current config is kept and the error is shown.
+- **New API for mods that handle class selection themselves:**
+  - `CharacterApi.onClassChosen`
+  - `CharacterApi.openClassScreen`
+  - `CharacterApi.chooseClass(player, classId, withKit, weapon, spells)`

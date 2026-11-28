@@ -1,0 +1,6 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "epicfight:skillbook", "required": false }
+  ]
+}

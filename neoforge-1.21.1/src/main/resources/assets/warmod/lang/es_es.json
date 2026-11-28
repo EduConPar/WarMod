@@ -1714,5 +1714,6 @@
   "warmod.ui.role_color2.2": "§7en el menú y en los avisos.",
   "warmod.ui.role_color2.3": "§eClic en una lana para usarla",
   "warmod.ui.role_color2.4": "§aEs el que tiene ahora",
-  "warmod.ui.role_color2.5": "§eClic para usarlo"
+  "warmod.ui.role_color2.5": "§eClic para usarlo",
+  "warmod.calendar.new_year": "§d🎆 ¡Comienza el año %d!"
 }

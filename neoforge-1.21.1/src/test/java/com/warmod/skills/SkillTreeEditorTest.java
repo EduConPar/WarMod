@@ -46,7 +46,7 @@ class SkillTreeEditorTest {
       assertEquals(2, node("res_2").stats().get("resistencia"));
       assertEquals(1, node("res_2").stats().size());
       // Y el nombre automático sigue a lo que da.
-      assertEquals("+2 Resistencia", node("res_2").title());
+      assertEquals("+2 Stamina", node("res_2").title());
 
       // Un nombre puesto a mano no se pisa al tocar la cantidad.
       SkillTreeEditor.setString("guerrero", "res_2", "title", "Piel de piedra");

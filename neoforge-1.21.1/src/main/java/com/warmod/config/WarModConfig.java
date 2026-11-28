@@ -22,6 +22,7 @@ import java.nio.file.Path;
 public final class WarModConfig {
    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
    public static final String DEFAULT_LANGUAGE = "en_us";
+   private static final String LEGACY_MSG_NEW_YEAR = "§d🎆 ¡Comienza el año %d!";
    public static final String DEFAULT_DYNMAP_WEB_PATH = "dynmap/web";
 
    // --- warMod ---
@@ -50,7 +51,11 @@ public final class WarModConfig {
    public boolean enableDynmapSeasonWidget = true;
    public boolean enableBookSignatures = true;
    public String msgNewDay = "§6📅 %s §7— §a%s §7(%s)";
-   public String msgNewYear = "§d🎆 ¡Comienza el año %d!";
+   /**
+    * El aviso de año nuevo ({@code %d} es el año). Vacío, sale el texto del idioma del servidor
+    * ({@code warmod.calendar.new_year} en los ficheros de idioma).
+    */
+   public String msgNewYear = "";
 
    // --- clases ---
    /** El sistema de clases entero. Apagarlo deja el mod exactamente como estaba antes de añadirlo. */
@@ -446,6 +451,12 @@ public final class WarModConfig {
 
       if (config.language == null || config.language.isBlank()) {
          config.language = DEFAULT_LANGUAGE;
+      }
+
+      // Hasta la 0.3.6 el aviso de año nuevo venía escrito en español en la config. Si sigue el de
+      // entonces, se vacía para que salga en el idioma del servidor.
+      if (config.msgNewYear == null || config.msgNewYear.equals(LEGACY_MSG_NEW_YEAR)) {
+         config.msgNewYear = "";
       }
 
       if (config.dynmapWebPath == null || config.dynmapWebPath.isBlank()) {

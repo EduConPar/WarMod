@@ -1,6 +1,7 @@
 package com.warmod.calendar;
 
 import com.warmod.WarMod;
+import com.warmod.i18n.Msg;
 import java.util.HashMap;
 import java.util.IllegalFormatException;
 import java.util.Map;
@@ -23,7 +24,7 @@ public final class CalendarAnnouncer {
             date = CalendarService.get(level);
             Integer previousYear = lastYear.put(level, date.year());
             if (previousYear != null && date.year() > previousYear) {
-               broadcast(level, String.format(WarMod.config.msgNewYear, date.year()));
+               broadcast(level, newYearMessage(date.year()));
             }
          }
 
@@ -44,6 +45,19 @@ public final class CalendarAnnouncer {
             broadcast(level, message);
          }
       }
+   }
+
+   private static String newYearMessage(int year) {
+      String custom = WarMod.config.msgNewYear;
+      if (custom != null && !custom.isBlank()) {
+         try {
+            return String.format(custom, year);
+         } catch (IllegalFormatException e) {
+            WarMod.LOGGER.warn("msgNewYear in warmod.json is not a valid format, using the default text");
+         }
+      }
+
+      return Msg.raw("warmod.calendar.new_year", year);
    }
 
    private static void broadcast(ServerLevel level, String message) {

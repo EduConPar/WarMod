@@ -46,6 +46,8 @@ public final class MenuMirrorClient {
    private static Screen opened;
    private static String openedGui = "";
    private static Screen container;
+   /** La «pantalla» que da el servidor a los menús del libro cuando lo pinta warMod (ver {@code MenuMirror}). */
+   private static final String NATIVE_BOOK = "warmod:libro";
 
    private MenuMirrorClient() {
    }
@@ -57,6 +59,10 @@ public final class MenuMirrorClient {
       }
 
       MenuPalette.update(minecraft.player.containerMenu);
+      if (applyNative(minecraft, payload)) {
+         return;
+      }
+
       syncServerVariables(minecraft);
       Set<Integer> changed = setVariables(payload);
       boolean showingOurs = opened != null && minecraft.screen == opened;
@@ -90,6 +96,53 @@ public final class MenuMirrorClient {
          focusedBefore = null;
          minecraft.setScreen(screen);
       }
+   }
+
+   /**
+    * El libro de la compañía pintado por warMod ({@code warmod:libro}): sus páginas van en una
+    * {@link com.warmod.client.book.BookScreen} encima del cofre, y el almacén, en el cofre mismo con otra cara.
+    *
+    * @return si el menú es del libro y ya está puesta su pantalla
+    */
+   private static boolean applyNative(Minecraft minecraft, MenuMirrorPayload payload) {
+      Screen current = minecraft.screen;
+      if (!NATIVE_BOOK.equals(payload.gui())) {
+         // Una página que ya no es del libro: se vuelve al cofre de detrás y sigue lo de siempre.
+         if (current instanceof com.warmod.client.book.BookScreen && container != null) {
+            minecraft.setScreen(container);
+         }
+
+         return false;
+      }
+
+      opened = null;
+      openedGui = "";
+      boolean protection = payload.key().equals(com.warmod.client.book.Book.PROTECTION_KEY);
+      if (payload.key().equals(com.warmod.client.book.Book.OFFER_KEY)) {
+         var window = minecraft.getWindow();
+         // La oferta también es su cofre con otra cara: las casillas del precio y el inventario son las de verdad.
+         boolean same = current instanceof com.warmod.client.book.BookOfferScreen open && open.getMenu() == minecraft.player.containerMenu;
+         if (!same && com.warmod.client.book.BookStorageScreen.fits(window.getGuiScaledWidth(), window.getGuiScaledHeight())) {
+            minecraft.setScreen(new com.warmod.client.book.BookOfferScreen(minecraft.player.containerMenu, minecraft.player.getInventory(),
+               current == null ? net.minecraft.network.chat.Component.empty() : current.getTitle()));
+         }
+      } else if (payload.key().equals(com.warmod.client.book.Book.STORAGE_KEY) || protection) {
+         var window = minecraft.getWindow();
+         // Las dos son el cofre de verdad con las casillas recolocadas; si ya está puesta la de este menú, se queda.
+         boolean same = current instanceof com.warmod.client.book.BookStorageScreen open && open.getMenu() == minecraft.player.containerMenu;
+         if (!same && com.warmod.client.book.BookStorageScreen.fits(window.getGuiScaledWidth(), window.getGuiScaledHeight())) {
+            minecraft.setScreen(new com.warmod.client.book.BookStorageScreen(minecraft.player.containerMenu, minecraft.player.getInventory(),
+               current == null ? net.minecraft.network.chat.Component.empty() : current.getTitle(), protection));
+         }
+      } else if (current instanceof com.warmod.client.book.BookScreen book) {
+         book.update(payload.key());
+      } else {
+         container = current;
+         com.warmod.client.book.Book.menuTitle = current == null ? "" : current.getTitle().getString();
+         minecraft.setScreen(new com.warmod.client.book.BookScreen(payload.key()));
+      }
+
+      return true;
    }
 
    /** Cada tick: si el buscador de la pantalla ha cambiado y lleva un momento quieto, al servidor. */

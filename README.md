@@ -1,7 +1,7 @@
 # Warmod
 
 Mod para NeoForge 1.21.1. La carpeta `neoforge-1.21.1/` es un proyecto de Gradle independiente
-(versión del mod: 0.3.6).
+(versión del mod: 0.4.0).
 
 Compilar:
 

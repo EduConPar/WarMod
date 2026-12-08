@@ -21,8 +21,27 @@ public final class Protection {
    }
 
    /** Descuenta lo consumido desde la última vez y devuelve el depósito que queda. */
+   // Copiado de la config al cargarla, como en NationGrace: tocar la clase WarMod desde aquí arrastraría
+   // medio Minecraft y esto dejaría de poder probarse solo. Hasta que se carga, cuenta como encendido.
+   private static volatile boolean enabled = true;
+
+   public static void configure(boolean territoryProtection) {
+      enabled = territoryProtection;
+   }
+
+   /** ¿Está encendido el apartado de protección en la config? */
+   public static boolean enabled() {
+      return enabled;
+   }
+
    public static double fuel(Zone zone) {
       long now = System.currentTimeMillis();
+      if (!enabled()) {
+         // Apagada no corre el reloj: al volver a encenderla, el depósito está como se dejó.
+         zone.protectionUpdatedAt = now;
+         return zone.protectionFuel;
+      }
+
       if (zone.protectionUpdatedAt <= 0L) {
          zone.protectionUpdatedAt = now;
          return zone.protectionFuel;
@@ -60,7 +79,7 @@ public final class Protection {
    }
 
    public static boolean isProtected(Zone zone) {
-      return fuel(zone) > 0.0 || zone.starterProtection > 0.0;
+      return enabled() && (fuel(zone) > 0.0 || zone.starterProtection > 0.0);
    }
 
    /** Días que le quedan a la protección con el territorio actual: la gratis y, detrás, la pagada. */

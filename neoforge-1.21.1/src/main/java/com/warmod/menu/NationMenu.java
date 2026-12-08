@@ -202,6 +202,7 @@ public class NationMenu extends ChestMenu {
       }
 
       this.screen.build(this, org);
+      NationBook.remember(this);
       this.broadcastChanges();
    }
 

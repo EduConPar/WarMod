@@ -58,6 +58,11 @@ public final class MenuMirror {
     * lo que hay (el nombre de la compañía, su color…).
     */
    public static final String VARIABLE = "warmod_variable";
+   /**
+    * En vez del nombre de una pantalla de FancyMenu: el libro de la compañía que pinta el propio cliente
+    * de warMod. Va con las páginas del libro, con los contratos de una compañía y con su almacén.
+    */
+   public static final String NATIVE_BOOK = "warmod:libro";
    private static final Set<UUID> DIRTY = new HashSet<>();
    private static final Set<UUID> SHOW_KEYS = new HashSet<>();
    private static final Map<UUID, String> LAST_KEY = new HashMap<>();
@@ -107,7 +112,55 @@ public final class MenuMirror {
    public static String guiFor(ServerPlayer player, String key) {
       Map<String, String> trials = TRIALS.get(player.getUUID());
       String trial = trials == null ? "" : match(trials, key);
-      return trial.isEmpty() ? guiFor(key) : trial;
+      if (!trial.isEmpty()) {
+         return trial;
+      }
+
+      return key.startsWith(com.warmod.menu.CompanyBook.KEY_PREFIX) && nativeBook(player) ? NATIVE_BOOK : guiFor(key);
+   }
+
+   /** Lo mismo para un menú abierto: los contratos y el almacén de una compañía también son del libro. */
+   public static String guiFor(ServerPlayer player, AbstractContainerMenu menu) {
+      String key = MenuKeys.of(menu);
+      String gui = guiFor(player, key);
+      boolean ofBook = menu instanceof com.warmod.company.NexusStorageMenu
+         || menu instanceof com.warmod.menu.ContractsMenu
+         || menu instanceof com.warmod.menu.OfferMenu
+         || menu instanceof com.warmod.menu.TextPrompt prompt && prompt.inBook()
+         || ofNationBook(menu, key);
+      if (ofBook && nativeBook(player) && (gui.isEmpty() || gui.equals(guiFor(key)))) {
+         return NATIVE_BOOK;
+      }
+
+      return gui;
+   }
+
+   /**
+    * ¿Es un menú del libro de la nación? Sus pantallas de siempre, las guerras, los mercenarios y el
+    * correo. La de protección no: tiene casillas donde se sueltan objetos y sigue siendo un cofre.
+    */
+   private static boolean ofNationBook(AbstractContainerMenu menu, String key) {
+      if (menu instanceof com.warmod.menu.NationMenu) {
+         return key.startsWith("warmod:nacion/");
+      }
+
+      return menu instanceof com.warmod.menu.WarMenu || menu instanceof com.warmod.menu.MercenariesMenu || menu instanceof com.warmod.menu.MailMenu;
+   }
+
+   /** Le pone al objeto un dato para la pantalla del cliente. */
+   public static ItemStack withData(ItemStack stack, String key, String value) {
+      net.minecraft.world.item.component.CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putString(key, value));
+      return stack;
+   }
+
+   /** ¿Tiene ese jugador abierto ahora mismo un menú que su cliente pinta como libro? */
+   public static boolean inNativeBook(ServerPlayer player) {
+      return NATIVE_BOOK.equals(LAST_GUI.get(player.getUUID()));
+   }
+
+   /** ¿Pinta el cliente de ese jugador el libro por sí mismo? */
+   private static boolean nativeBook(ServerPlayer player) {
+      return WarMod.config.nativeBook && net.neoforged.neoforge.network.registration.NetworkRegistry.hasChannel(player.connection, NativeBookPayload.TYPE.id());
    }
 
    /** La pantalla de FancyMenu que va con esa clave en la config: exacta, o la de un prefijo acabado en {@code *}. */
@@ -166,7 +219,7 @@ public final class MenuMirror {
       }
 
       LAST_KEY.put(id, key);
-      String gui = guiFor(player, key);
+      String gui = guiFor(player, menu);
       String lastGui = LAST_GUI.getOrDefault(id, "");
       // Sin pantalla ni antes ni ahora no hay nada que contarle al cliente.
       if (gui.isEmpty() && lastGui.isEmpty()) {
@@ -255,12 +308,14 @@ public final class MenuMirror {
                                  builder.suggest("izquierdo");
                                  builder.suggest("derecho");
                                  builder.suggest("shift");
+                                 builder.suggest("shift_derecho");
                                  return builder.buildFuture();
                               })
                               .executes(ctx -> click(ctx, StringArgumentType.getString(ctx, "boton")))
                         )
                   )
             )
+            .then(Commands.literal("cancelar").executes(MenuMirror::cancel))
             .then(
                Commands.literal("texto")
                   .then(Commands.argument("texto", StringArgumentType.greedyString()).executes(MenuMirror::text))
@@ -271,6 +326,8 @@ public final class MenuMirror {
                   .then(Commands.argument("texto", StringArgumentType.greedyString())
                      .executes(ctx -> search(ctx, StringArgumentType.getString(ctx, "texto"))))
             )
+            .then(Commands.literal("libro")
+               .then(Commands.argument("pestana", StringArgumentType.word()).executes(MenuMirror::book)))
             .then(Commands.literal("cerrar").executes(ctx -> {
                ServerPlayer player = ctx.getSource().getPlayer();
                if (player != null) {
@@ -357,6 +414,44 @@ public final class MenuMirror {
       return 1;
    }
 
+   /**
+    * {@code /pantalla libro <pestaña>}: desde los contratos o el almacén de la compañía, que no son
+    * páginas del libro sino menús aparte, vuelve al libro por esa pestaña. Lo mandan las pestañas del
+    * libro que pinta el cliente.
+    */
+   private static int book(CommandContext<CommandSourceStack> ctx) {
+      ServerPlayer player = ctx.getSource().getPlayer();
+      com.warmod.state.WarState state = WarMod.state();
+      if (player == null || state == null) {
+         return 0;
+      }
+
+      String tab = StringArgumentType.getString(ctx, "pestana");
+      // Las pestañas del libro de la nación llevan su prefijo: varias se llaman igual que las de la compañía.
+      if (tab.startsWith(com.warmod.menu.NationBook.PREFIX)) {
+         return inNativeBook(player) && com.warmod.menu.NationBook.openTab(player, tab.substring(com.warmod.menu.NationBook.PREFIX.length())) ? 1 : 0;
+      }
+
+      AbstractContainerMenu open = player.containerMenu;
+      boolean fromBook = open instanceof com.warmod.company.NexusStorageMenu
+         || open instanceof com.warmod.menu.ContractsMenu contracts && contracts.ofCompany()
+         || open instanceof com.warmod.menu.OfferMenu offer && offer.ofCompany();
+      java.util.Optional<com.warmod.domain.Company> company = state.companies().of(player.getUUID());
+      int slot = com.warmod.menu.CompanyBook.tabSlot(StringArgumentType.getString(ctx, "pestana"));
+      if (!fromBook || company.isEmpty() || slot < 0) {
+         return 0;
+      }
+
+      com.warmod.menu.NationMenu.open(state, null, player, company.get());
+      if (player.containerMenu instanceof com.warmod.menu.NationMenu menu && slot != com.warmod.menu.CompanyBook.homeTab()) {
+         menu.clicked(slot, 0, ClickType.PICKUP, player);
+         player.containerMenu.broadcastChanges();
+      }
+
+      return 1;
+   }
+
+   /** El menú abierto, si tiene pantalla de FancyMenu; si no, null y ya se ha avisado. */
    /** El menú abierto, si tiene pantalla de FancyMenu; si no, null y ya se ha avisado. */
    private static AbstractContainerMenu mirrored(CommandContext<CommandSourceStack> ctx) {
       ServerPlayer player = ctx.getSource().getPlayer();
@@ -365,7 +460,7 @@ public final class MenuMirror {
          return null;
       }
 
-      if (guiFor(player, MenuKeys.of(player.containerMenu)).isEmpty()) {
+      if (guiFor(player, player.containerMenu).isEmpty()) {
          ctx.getSource().sendFailure(Component.literal(Msg.raw("warmod.ui.menu_mirror.16")));
          return null;
       }
@@ -389,6 +484,7 @@ public final class MenuMirror {
       switch (button) {
          case "derecho" -> menu.clicked(slot, 1, ClickType.PICKUP, player);
          case "shift" -> menu.clicked(slot, 0, ClickType.QUICK_MOVE, player);
+         case "shift_derecho" -> menu.clicked(slot, 1, ClickType.QUICK_MOVE, player);
          default -> menu.clicked(slot, 0, ClickType.PICKUP, player);
       }
 
@@ -418,6 +514,16 @@ public final class MenuMirror {
          WarMod.LOGGER.error("FancyMenu: {} no pudo recibir la búsqueda", menu.getClass().getName(), e);
          return 0;
       }
+   }
+
+   /** {@code /pantalla cancelar}: el botón de cancelar de un cuadro de texto pintado en el libro. */
+   private static int cancel(CommandContext<CommandSourceStack> ctx) {
+      if (mirrored(ctx) instanceof com.warmod.menu.TextPrompt prompt) {
+         prompt.cancel();
+         return 1;
+      }
+
+      return 0;
    }
 
    /** Para los cuadros de texto: los de warMod hechos con un yunque, o un menú con {@code fancyMenuText}. */

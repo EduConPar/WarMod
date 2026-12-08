@@ -63,6 +63,11 @@ public class ContractsMenu extends ButtonMenu {
       return "warmod:contratos/" + this.mode.name().toLowerCase(java.util.Locale.ROOT);
    }
    private String contractId;
+
+   /** ¿Son los contratos de una compañía (y no los de una nación)? */
+   public boolean ofCompany() {
+      return this.side == Contract.Side.COMPANY;
+   }
    private int page;
    private int armed = -1;
    private List<Contract> shownContracts = List.of();
@@ -368,7 +373,7 @@ public class ContractsMenu extends ButtonMenu {
             if (org instanceof Zone zone) {
                MercenariesMenu.open(this.player, this.state, zone, here);
             } else {
-               TextPrompt.open(this.player, Msg.raw("warmod.ui.contracts.62"), "", List.of(Msg.raw("warmod.ui.contracts.63")), name -> {
+               TextPrompt.openInBook(this.player, Msg.raw("warmod.ui.contracts.62"), "", List.of(Msg.raw("warmod.ui.contracts.63")), name -> {
                   Optional<Zone> nation = this.state.resolveZone(name.trim());
                   if (nation.isEmpty()) {
                      this.player.sendSystemMessage(com.warmod.i18n.Msg.err("warmod.err.no_zone", name.trim()));

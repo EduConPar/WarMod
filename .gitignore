@@ -32,3 +32,6 @@ gallery/
 modrinth/
 /icon.png
 /*/icon.png
+
+# Eclipse
+.eclipse/

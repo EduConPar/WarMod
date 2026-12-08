@@ -120,7 +120,9 @@ public class MembersScreen implements MenuScreen {
 
       if (slot == ROLES) {
          if (Protection.hasPermission(menu.state(), org, player.getUUID(), Permission.ROLES)) {
-            menu.show(new RolesScreen());
+            // En el libro de la nación, los roles se editan como en el de la compañía.
+            boolean book = org instanceof com.warmod.domain.Zone && com.warmod.fancymenu.MenuMirror.inNativeBook(player);
+            menu.show(book ? new CompanyRolesScreen() : new RolesScreen());
          }
 
          return;

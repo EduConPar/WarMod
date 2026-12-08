@@ -38,6 +38,8 @@ public class OfferMenu extends ButtonMenu {
    private static final int SUMMARY = 49;
    private static final int SEND = 53;
    private static final double[] PERIODS = {1, 3, 7, 14, 30};
+   /** Clave de {@code custom_data}, en el resumen: lo elegido, para la página del libro. */
+   public static final String STATE = "warmod_oferta";
 
    private final WarState state;
    private final String nationId;
@@ -154,8 +156,16 @@ public class OfferMenu extends ButtonMenu {
 
       this.syncDraft();
       set(BACK, Icons.back());
-      set(SUMMARY, Icons.titled(Items.BOOK, "§f" + nation.get().displayName + " ⇄ " + company.get().displayName,
-         List.of("§7" + contracts.termsText(this.draft, this.player.registryAccess()))));
+      ItemStack summary = Icons.titled(Items.BOOK, "§f" + nation.get().displayName + " ⇄ " + company.get().displayName,
+         List.of("§7" + contracts.termsText(this.draft, this.player.registryAccess())));
+      // Para el libro: tipo, pago, periodo, cuántas guerras hay, si es contraoferta y si al enviar se deposita.
+      String chosen = this.draft.type.name() + "|" + this.draft.payment.name() + "|" + (int)this.draft.periodDays + "|"
+         + contracts.warsOf(nation.get()).size() + "|" + (this.contractId == null ? 0 : 1) + "|"
+         + (this.by == Contract.Side.NATION && this.contractId == null ? 1 : 0);
+      com.warmod.fancymenu.MenuMirror.withData(summary, STATE, chosen);
+      com.warmod.fancymenu.MenuMirror.withData(summary, STATE + "_guerra", contracts.warLabel(this.draft.warId));
+      com.warmod.fancymenu.MenuMirror.withData(summary, STATE + "_nota", this.draft.note);
+      set(SUMMARY, summary);
       set(SEND, Icons.of(Items.LIME_CONCRETE, this.contractId == null ? Msg.raw("warmod.ui.offer.42") : Msg.raw("warmod.ui.offer.43"),
          Msg.raw("warmod.ui.offer.44"), Msg.raw("warmod.ui.offer.45"), "", Msg.raw("warmod.ui.offer.46")));
    }
@@ -205,7 +215,59 @@ public class OfferMenu extends ButtonMenu {
       }
    }
 
+   /** ¿La redacta la compañía? Entonces las pestañas del libro son las suyas. */
+   public boolean ofCompany() {
+      return this.by == Contract.Side.COMPANY;
+   }
+
+   /**
+    * Lo que elige la página del libro, sin pasar por los botones del cofre: {@code tipo <tipo>},
+    * {@code pago <forma>}, {@code periodo <días>}, {@code guerra <1|-1>} y {@code nota [texto]}.
+    */
+   public void fancyMenuText(String text) {
+      String[] parts = text.trim().split(" ", 2);
+      String value = parts.length > 1 ? parts[1].trim() : "";
+      switch (parts[0]) {
+         case "tipo" -> {
+            for (Contract.Type type : Contract.Type.values()) {
+               if (type.name().equalsIgnoreCase(value)) {
+                  this.draft.type = type;
+               }
+            }
+         }
+         case "pago" -> {
+            for (Contract.Payment payment : Contract.Payment.values()) {
+               if (payment.name().equalsIgnoreCase(value) && this.draft.type != Contract.Type.PERMANENT) {
+                  this.draft.payment = payment;
+               }
+            }
+         }
+         case "periodo" -> {
+            for (double period : PERIODS) {
+               if (String.valueOf((int)period).equals(value)) {
+                  this.draft.periodDays = period;
+               }
+            }
+         }
+         case "guerra" -> {
+            if (this.draft.type == Contract.Type.BATTLE) {
+               this.cycleWarOrPeriod(value.startsWith("-") ? -1 : 1);
+            }
+         }
+         case "nota" -> this.draft.note = value.length() > 200 ? value.substring(0, 200) : value;
+         default -> {
+            return;
+         }
+      }
+
+      this.refresh();
+   }
+
    private void cycleWarOrPeriod() {
+      this.cycleWarOrPeriod(1);
+   }
+
+   private void cycleWarOrPeriod(int step) {
       if (this.draft.type == Contract.Type.BATTLE) {
          List<War> wars = this.nation().map(n -> ContractService.get().warsOf(n)).orElse(List.of());
          if (wars.isEmpty()) {
@@ -215,7 +277,7 @@ public class OfferMenu extends ButtonMenu {
          int index = 0;
          for (int i = 0; i < wars.size(); i++) {
             if (wars.get(i).id.equals(this.draft.warId)) {
-               index = (i + 1) % wars.size();
+               index = Math.floorMod(i + step, wars.size());
             }
          }
 
@@ -224,7 +286,7 @@ public class OfferMenu extends ButtonMenu {
          int index = 0;
          for (int i = 0; i < PERIODS.length; i++) {
             if (PERIODS[i] == this.draft.periodDays) {
-               index = (i + 1) % PERIODS.length;
+               index = Math.floorMod(i + step, PERIODS.length);
             }
          }
 

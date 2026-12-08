@@ -31,7 +31,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.LevelResource;
 
 /**
- * Los miembros de la compañía, como apartado del libro ({@code warmod:compania/libro/miembros}): la
+ * Los miembros de la compañía, como apartado del libro ({@code warmod:compania/libro/miembros}), y los
+ * de la nación en el suyo ({@code warmod:nacion/libro/miembros}), que es la misma página sin las pestañas
+ * de la compañía: la
  * lista a la derecha, y a la izquierda el elegido de cuerpo entero, con lo que lleva su personaje, su
  * clase, su nivel y su rol. Desde ahí se le cambia el rol (la lista pasa a enseñar los roles que se le
  * pueden dar) o se le expulsa, con confirmación.
@@ -85,10 +87,7 @@ public class CompanyMembersScreen implements MenuScreen {
 
    @Override
    public void build(NationMenu menu, Organization org) {
-      if (!(org instanceof Company company)) {
-         return;
-      }
-
+      Organization company = org;
       for (int i = 0; i < NationMenu.SIZE; i++) {
          menu.container().setItem(i, Icons.filler());
       }
@@ -98,9 +97,12 @@ public class CompanyMembersScreen implements MenuScreen {
          CompanyBook.pageTurn(menu.player());
       }
 
-      CompanyBook.tabs(menu, company);
+      if (company instanceof Company book) {
+         CompanyBook.tabs(menu, book);
+      }
+
       MinecraftServer server = menu.player().server;
-      if (this.selected != null && !company.everyone().contains(this.selected)) {
+      if (this.selected != null && !company.isInhabitant(this.selected)) {
          this.selected = null;
          this.pickingRole = false;
          this.armedKick = false;
@@ -128,9 +130,15 @@ public class CompanyMembersScreen implements MenuScreen {
    }
 
    /** Los miembros: líderes primero y luego por nombre, de ocho en ocho. */
-   private void memberList(NationMenu menu, Company company, MinecraftServer server) {
-      List<UUID> all = new ArrayList<>(company.everyone());
-      all.sort(Comparator.<UUID>comparingInt(id -> company.leaders.contains(id) ? 0 : 1)
+   private void memberList(NationMenu menu, Organization company, MinecraftServer server) {
+      List<UUID> all = new ArrayList<>(company.leaders());
+      for (UUID id : company.members()) {
+         if (!all.contains(id)) {
+            all.add(id);
+         }
+      }
+
+      all.sort(Comparator.<UUID>comparingInt(id -> company.leaders().contains(id) ? 0 : 1)
          .thenComparing(id -> PlayerNames.plain(server, id).toLowerCase(Locale.ROOT)));
       this.pages = Math.max(1, (all.size() + ROWS.length - 1) / ROWS.length);
       this.page = Math.min(this.page, this.pages - 1);
@@ -164,7 +172,7 @@ public class CompanyMembersScreen implements MenuScreen {
    }
 
    /** Los roles que se le pueden dar al elegido: los que están por debajo del de quien mira. */
-   private void roleList(NationMenu menu, Company company) {
+   private void roleList(NationMenu menu, Organization company) {
       menu.container().setItem(MODE, Icons.of(Items.NAME_TAG, Msg.raw("warmod.ui.company_members.13")));
       int viewerRank = viewerRank(menu, company);
       NationRole current = company.roleOf(this.selected);
@@ -217,7 +225,7 @@ public class CompanyMembersScreen implements MenuScreen {
    }
 
    /** La ficha del elegido: cabeza (para la skin), equipo, nombre, clase y nivel, y rol; y sus botones. */
-   private void selectedCard(NationMenu menu, Company company, MinecraftServer server) {
+   private void selectedCard(NationMenu menu, Organization company, MinecraftServer server) {
       UUID id = this.selected;
       String name = PlayerNames.plain(server, id);
       menu.container().setItem(PROFILE, Icons.playerHead(id, name, List.of(Msg.raw("warmod.ui.company_members.23"))));
@@ -250,10 +258,10 @@ public class CompanyMembersScreen implements MenuScreen {
 
       menu.container().setItem(CHANGE_ROLE, Icons.of(Items.NAME_TAG, Msg.raw("warmod.ui.company_members.31"), Msg.raw("warmod.ui.company_members.32")));
       ItemStack kick = Icons.of(this.armedKick ? Items.BARRIER : Items.IRON_DOOR, this.armedKick ? Msg.raw("warmod.ui.company_members.33") : Msg.raw("warmod.ui.company_members.34"),
-         Msg.raw("warmod.ui.company_members.35"), "", this.armedKick ? Msg.raw("warmod.ui.company_members.36") : Msg.raw("warmod.ui.company_members.37"));
+         Msg.raw(ofNation(company, "warmod.ui.company_members.35")), "", this.armedKick ? Msg.raw("warmod.ui.company_members.36") : Msg.raw("warmod.ui.company_members.37"));
       // El panel de confirmación del libro.
       menu.container().setItem(KICK, this.armedKick ? MenuMirror.withScreenText(kick,
-         name + Msg.raw("warmod.ui.company_members.38")) : kick);
+         name + Msg.raw(ofNation(company, "warmod.ui.company_members.38"))) : kick);
    }
 
    /** Lo que lleva puesto: del jugador si está conectado; si no, de su ficha del mundo. Vacío si no hay. */
@@ -308,22 +316,30 @@ public class CompanyMembersScreen implements MenuScreen {
    }
 
    /** ¿Manda quien mira sobre este otro? Solo se toca a quien lleva un rol más bajo. */
-   private boolean outranks(NationMenu menu, Company company, UUID target) {
+   private boolean outranks(NationMenu menu, Organization company, UUID target) {
       UUID viewer = menu.player().getUUID();
-      return !viewer.equals(target) && company.roleOf(viewer).rank < company.roleOf(target).rank;
+      if (viewer.equals(target)) {
+         return false;
+      }
+
+      // Quien gobierna desde la capital manda sobre toda la colonia.
+      if (!company.isInhabitant(viewer) && menu.state().canGovern(viewer, company)) {
+         return true;
+      }
+
+      return company.roleOf(viewer).rank < company.roleOf(target).rank;
    }
 
-   private static int viewerRank(NationMenu menu, Company company) {
-      return company.roleOf(menu.player().getUUID()).rank;
+   private static int viewerRank(NationMenu menu, Organization company) {
+      UUID viewer = menu.player().getUUID();
+      // Quien gobierna desde la capital reparte todos los roles de la colonia.
+      return !company.isInhabitant(viewer) && menu.state().canGovern(viewer, company) ? -1 : company.roleOf(viewer).rank;
    }
 
    @Override
    public void onClick(NationMenu menu, Organization org, int slot, int button, ClickType input, ServerPlayer player) {
-      if (!(org instanceof Company company)) {
-         return;
-      }
-
-      if (CompanyBook.tabClick(menu, company, slot, player, this)) {
+      Organization company = org;
+      if (company instanceof Company book && CompanyBook.tabClick(menu, book, slot, player, this)) {
          return;
       }
 
@@ -334,7 +350,8 @@ public class CompanyMembersScreen implements MenuScreen {
          case MANAGE_ROLES -> {
             if (Protection.hasPermission(state, company, player.getUUID(), Permission.ROLES)) {
                // En el libro, su propio apartado de roles; en el cofre, la lista de siempre.
-               boolean book = !MenuMirror.guiFor(player, CompanyBook.KEY_PREFIX + "roles").isEmpty();
+               boolean book = company instanceof Company ? !MenuMirror.guiFor(player, CompanyBook.KEY_PREFIX + "roles").isEmpty()
+                  : MenuMirror.inNativeBook(player);
                menu.show(book ? new CompanyRolesScreen() : new RolesScreen());
             }
          }
@@ -404,7 +421,7 @@ public class CompanyMembersScreen implements MenuScreen {
       }
    }
 
-   private void pickRole(NationMenu menu, Company company, int index, ServerPlayer player) {
+   private void pickRole(NationMenu menu, Organization company, int index, ServerPlayer player) {
       if (index >= this.shownRoles.size() || this.selected == null
          || !Protection.hasPermission(menu.state(), company, player.getUUID(), Permission.MEMBERS_MANAGE)
          || !this.outranks(menu, company, this.selected)) {
@@ -425,6 +442,11 @@ public class CompanyMembersScreen implements MenuScreen {
       this.pickingRole = false;
       this.page = 0;
       menu.refresh();
+   }
+
+   /** La clave de un texto que nombra a la compañía, o la suya propia si la página es de una nación. */
+   static String ofNation(Organization org, String key) {
+      return org.kind() == Organization.Kind.COMPANY ? key : key + ".nation";
    }
 
    private static int indexOf(int slot) {

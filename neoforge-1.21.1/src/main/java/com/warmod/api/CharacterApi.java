@@ -122,6 +122,20 @@ public final class CharacterApi {
     * @return false si no hay pantalla configurada o el cliente no lleva warMod; entonces se queda el cofre
     */
    public static boolean openClassScreen(ServerPlayer player) {
+      // La pantalla que pinta warMod, si el cliente la tiene: no necesita FancyMenu ni ningún diseño.
+      if (WarMod.config.nativeClassScreen
+         && net.neoforged.neoforge.network.registration.NetworkRegistry.hasChannel(
+            player.connection, com.warmod.classes.NativeClassScreenPayload.TYPE.id())) {
+         java.util.List<String> spells = com.warmod.classes.ClassOffer.spells(player);
+         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(
+            player,
+            new com.warmod.classes.NativeClassScreenPayload(
+               com.warmod.classes.ClassKits.choiceIds(com.warmod.classes.PlayerClass.WARRIOR), spells, com.warmod.classes.ClassOffer.spellsToPick(spells)
+            )
+         );
+         return true;
+      }
+
       String gui = WarMod.config.classScreenFancyMenuGui;
       if (gui == null || gui.isBlank()
          || !net.neoforged.neoforge.network.registration.NetworkRegistry.hasChannel(

@@ -36,6 +36,24 @@ public final class CompanyBook {
    private CompanyBook() {
    }
 
+   /** La casilla de una pestaña por su nombre en las claves del libro; -1 si no es ninguna. */
+   public static int tabSlot(String name) {
+      return switch (name) {
+         case "campamento" -> TAB_CAMP;
+         case "contratos" -> TAB_CONTRACTS;
+         case "correo" -> TAB_MAIL;
+         case "miembros" -> TAB_MEMBERS;
+         case "personalizacion" -> TAB_CUSTOMIZE;
+         case "almacen" -> TAB_STORAGE;
+         default -> -1;
+      };
+   }
+
+   /** La pestaña por la que se abre el libro. */
+   public static int homeTab() {
+      return TAB_CAMP;
+   }
+
    /** Las pestañas, en la columna de la derecha. Las que el rol no puede abrir quedan de relleno. */
    static void tabs(NationMenu menu, Company company) {
       WarState state = menu.state();
@@ -212,6 +230,13 @@ public final class CompanyBook {
       }
 
       return null;
+   }
+
+   /** Le pone al objeto un estandarte cualquiera (el de una nación), para que el libro lo pinte de pie. */
+   static ItemStack withBanner(ItemStack stack, com.warmod.domain.BannerData banner) {
+      String json = banner == null ? "" : new com.google.gson.Gson().toJson(banner);
+      CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putString(NEXUS_BANNER, json));
+      return stack;
    }
 
    /** Le pone al objeto el estandarte de la compañía, para que el libro pinte su nexo. */

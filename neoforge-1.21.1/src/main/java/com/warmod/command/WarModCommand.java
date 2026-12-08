@@ -53,6 +53,7 @@ public final class WarModCommand {
       WarMod.config = after;
       List<String> problems = new ArrayList<>();
       run(problems, "gracia de naciones", () -> com.warmod.protection.NationGrace.configure(after.nationWarGraceDays, after.nationStarterProtectionDays));
+      run(problems, "protección de territorio", () -> com.warmod.protection.Protection.configure(after.territoryProtection));
       run(problems, "idioma", () -> Msg.init(after.language()));
       if (WarMod.epicFightLoaded) {
          run(problems, "Epic Fight", () -> {

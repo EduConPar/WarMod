@@ -121,6 +121,7 @@ public class WarMod {
          config = new WarModConfig(WarModConfig.DEFAULT_LANGUAGE);
       }
       com.warmod.protection.NationGrace.configure(config.nationWarGraceDays, config.nationStarterProtectionDays);
+      com.warmod.protection.Protection.configure(config.territoryProtection);
 
       sereneSeasonsLoaded = ModList.get().isLoaded("sereneseasons");
       dynmapLoaded = ModList.get().isLoaded("dynmap");
@@ -473,6 +474,7 @@ public class WarMod {
       gameBus.addListener(RegisterCommandsEvent.class, event -> {
          new NationCommand(this.state, this.bridge, this.painter, this.borders).register(event.getDispatcher());
          new FactionCommand(this.state).register(event.getDispatcher());
+         new com.warmod.command.LeaderCommands(this.state).register(event.getDispatcher());
          new com.warmod.command.CompanyCommand(this.state, this.painter).register(event.getDispatcher());
          new com.warmod.mail.MailCommand(this.state).register(event.getDispatcher());
          new com.warmod.contract.ContractCommand(this.state).register(event.getDispatcher());
@@ -530,6 +532,11 @@ public class WarMod {
          (payload, context) -> context.enqueueWork(() -> com.warmod.client.MenuMirrorClient.apply(payload))
       );
       registrar.playToClient(
+         com.warmod.classes.NativeClassScreenPayload.TYPE,
+         com.warmod.classes.NativeClassScreenPayload.CODEC,
+         (payload, context) -> context.enqueueWork(() -> com.warmod.client.ClassScreen.open(payload.weapons(), payload.spells(), payload.picks()))
+      );
+      registrar.playToClient(
          com.warmod.classes.OpenClassScreenPayload.TYPE,
          com.warmod.classes.OpenClassScreenPayload.CODEC,
          (payload, context) -> context.enqueueWork(() -> com.warmod.client.FancyMenuScreens.open(payload.gui()))
@@ -582,6 +589,13 @@ public class WarMod {
                com.warmod.skills.SkillManager.unlock(player, payload.treeId(), payload.nodeId());
             }
          })
+      );
+      // No trae nada: que el cliente tenga este canal le dice al servidor que pinta el libro de la compañía.
+      registrar.playToClient(
+         com.warmod.fancymenu.NativeBookPayload.TYPE,
+         com.warmod.fancymenu.NativeBookPayload.CODEC,
+         (payload, context) -> {
+         }
       );
       registrar.playToClient(
          com.warmod.mail.OpenChatPayload.TYPE,

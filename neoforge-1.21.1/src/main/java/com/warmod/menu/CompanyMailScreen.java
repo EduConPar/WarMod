@@ -30,7 +30,8 @@ import net.minecraft.world.item.Items;
  * {@link #onText} y se publica en el hilo abierto.
  *
  * <p>Es un apartado del libro de la compañía (ver {@link CompanyBook}); sin FancyMenu se ve como un
- * cofre, y ahí contestar abre el chat.
+ * cofre, y ahí contestar abre el chat. El libro de la nación usa esta misma pantalla para su buzón
+ * ({@code warmod:nacion/libro/correo}), sin las pestañas de la compañía.
  */
 public class CompanyMailScreen implements MenuScreen {
    /** El apartado de correo del libro. */
@@ -88,6 +89,13 @@ public class CompanyMailScreen implements MenuScreen {
       return "libro/correo";
    }
 
+   /** El correo abierto ya con una carta nueva para ese destinatario. */
+   static CompanyMailScreen writingTo(MailAddress to) {
+      CompanyMailScreen screen = new CompanyMailScreen();
+      screen.draft = to;
+      return screen;
+   }
+
    /** ¿Ve este jugador el correo en el libro, por la config o por {@code /pantalla probar}? Si no, en un cofre. */
    public static boolean isBookHome(ServerPlayer player) {
       return !MenuMirror.guiFor(player, KEY).isEmpty();
@@ -95,10 +103,7 @@ public class CompanyMailScreen implements MenuScreen {
 
    @Override
    public void build(NationMenu menu, Organization org) {
-      if (!(org instanceof Company company)) {
-         return;
-      }
-
+      Organization company = org;
       for (int i = 0; i < NationMenu.SIZE; i++) {
          menu.container().setItem(i, Icons.filler());
       }
@@ -108,11 +113,14 @@ public class CompanyMailScreen implements MenuScreen {
          CompanyBook.pageTurn(menu.player());
       }
 
-      CompanyBook.tabs(menu, company);
+      if (company instanceof Company book) {
+         CompanyBook.tabs(menu, book);
+      }
+
       if (!canRead(menu.state(), company, menu.player())) {
          menu.container().setItem(READING, Icons.of(Items.BARRIER, Msg.raw("warmod.ui.company_mail.1"),
-            Msg.raw("warmod.ui.company_mail.2"), Msg.raw("warmod.ui.company_mail.3")));
-         menu.container().setItem(WRITE, Icons.disabled(Msg.raw("warmod.ui.company_mail.4"), Msg.raw("warmod.ui.company_mail.5")));
+            Msg.raw("warmod.ui.company_mail.2"), Msg.raw(CompanyMembersScreen.ofNation(company, "warmod.ui.company_mail.3"))));
+         menu.container().setItem(WRITE, Icons.disabled(Msg.raw("warmod.ui.company_mail.4"), Msg.raw(CompanyMembersScreen.ofNation(company, "warmod.ui.company_mail.5"))));
          return;
       }
 
@@ -132,8 +140,16 @@ public class CompanyMailScreen implements MenuScreen {
       if (this.picking != null) {
          this.picker(menu, company);
       } else if (this.draft != null) {
-         menu.container().setItem(READING, Icons.titled(Items.WRITTEN_BOOK, com.warmod.mail.MailText.ellipsize(Msg.raw("warmod.ui.company_mail.6") + mail.label(this.draft), TITLE_PIXELS),
-            List.of(Msg.raw("warmod.ui.company_mail.7"), Msg.raw("warmod.ui.company_mail.8"))));
+         ItemStack to = Icons.titled(Items.WRITTEN_BOOK, com.warmod.mail.MailText.ellipsize(Msg.raw("warmod.ui.company_mail.6") + mail.label(this.draft), TITLE_PIXELS),
+            List.of(Msg.raw("warmod.ui.company_mail.7"), Msg.raw("warmod.ui.company_mail.8")));
+         // A una compañía o a una nación: la hoja enseña su estandarte.
+         if (this.draft.kind() == MailAddress.Kind.COMPANY) {
+            menu.state().companies().byId(this.draft.id()).ifPresent(c -> CompanyBook.withNexusBanner(to, c));
+         } else if (this.draft.kind() == MailAddress.Kind.NATION) {
+            menu.state().zone(this.draft.id()).ifPresent(z -> CompanyBook.withBanner(to, z.banner));
+         }
+
+         menu.container().setItem(READING, to);
          menu.container().setItem(REPLY, Icons.of(Items.FEATHER, Msg.raw("warmod.ui.company_mail.9"), Msg.raw("warmod.ui.company_mail.10")));
       } else {
          MailThread open = this.selected == null ? null : mail.book().thread(this.selected).orElse(null);
@@ -147,12 +163,12 @@ public class CompanyMailScreen implements MenuScreen {
 
       boolean composing = this.picking != null || this.draft != null;
       menu.container().setItem(WRITE, Icons.of(composing ? Items.BARRIER : Items.PAPER, composing ? Msg.raw("warmod.ui.company_mail.13") : Msg.raw("warmod.ui.company_mail.14"),
-         composing ? Msg.raw("warmod.ui.company_mail.15") : Msg.raw("warmod.ui.company_mail.16") + company.displayName));
+         composing ? Msg.raw("warmod.ui.company_mail.15") : Msg.raw("warmod.ui.company_mail.16") + company.displayName()));
       this.pager(menu);
    }
 
    /** La hoja de elegir destinatario: tres tipos y la lista del elegido, de ocho en ocho. */
-   private void picker(NationMenu menu, Company company) {
+   private void picker(NationMenu menu, Organization company) {
       menu.container().setItem(MODE, Icons.of(Items.COMPASS, Msg.raw("warmod.ui.company_mail.17")));
       menu.container().setItem(KIND_NATION, kindIcon(Msg.raw("warmod.ui.company_mail.18"), this.picking == MailAddress.Kind.NATION));
       menu.container().setItem(KIND_COMPANY, kindIcon(Msg.raw("warmod.ui.company_mail.19"), this.picking == MailAddress.Kind.COMPANY));
@@ -189,7 +205,7 @@ public class CompanyMailScreen implements MenuScreen {
    }
 
    /** Todos los de ese tipo, por orden alfabético, sin la propia compañía ni quien escribe. */
-   private static List<Recipient> recipients(NationMenu menu, Company company, MailAddress.Kind kind) {
+   private static List<Recipient> recipients(NationMenu menu, Organization company, MailAddress.Kind kind) {
       WarState state = menu.state();
       ServerPlayer player = menu.player();
       var registries = player.level().registryAccess();
@@ -197,13 +213,17 @@ public class CompanyMailScreen implements MenuScreen {
       switch (kind) {
          case NATION -> {
             for (var zone : state.zones()) {
+               if (zone.id.equals(company.id()) && company.kind() == Organization.Kind.NATION) {
+                  continue;
+               }
+
                out.add(new Recipient(MailAddress.nation(zone.id), zone.displayName,
                   Icons.banner(zone.banner, registries, zone.displayName, List.of(Msg.raw("warmod.ui.company_mail.25")))));
             }
          }
          case COMPANY -> {
             for (Company other : state.companies().all()) {
-               if (!other.id.equals(company.id)) {
+               if (!other.id.equals(company.id()) || company.kind() != Organization.Kind.COMPANY) {
                   out.add(new Recipient(MailAddress.company(other.id), other.displayName,
                      Icons.banner(other.banner, registries, other.displayName, List.of(Msg.raw("warmod.ui.company_mail.26")))));
                }
@@ -321,7 +341,7 @@ public class CompanyMailScreen implements MenuScreen {
    static String shortAgo(long then, long now) {
       long minutes = Math.max(0L, now - then) / 60000L;
       if (minutes < 1L) {
-         return "ahora";
+         return Msg.raw("warmod.ui.company_mail.now");
       }
 
       if (minutes < 60L) {
@@ -364,11 +384,8 @@ public class CompanyMailScreen implements MenuScreen {
 
    @Override
    public void onClick(NationMenu menu, Organization org, int slot, int button, ClickType input, ServerPlayer player) {
-      if (!(org instanceof Company company)) {
-         return;
-      }
-
-      if (CompanyBook.tabClick(menu, company, slot, player, this)) {
+      Organization company = org;
+      if (company instanceof Company book && CompanyBook.tabClick(menu, book, slot, player, this)) {
          return;
       }
 
@@ -434,7 +451,7 @@ public class CompanyMailScreen implements MenuScreen {
    }
 
    /** @return si el clic era de la hoja de elegir destinatario */
-   private boolean pickerClick(NationMenu menu, Company company, int slot, ServerPlayer player) {
+   private boolean pickerClick(NationMenu menu, Organization company, int slot, ServerPlayer player) {
       MailAddress.Kind kind = switch (slot) {
          case KIND_NATION -> MailAddress.Kind.NATION;
          case KIND_COMPANY -> MailAddress.Kind.COMPANY;
@@ -458,7 +475,7 @@ public class CompanyMailScreen implements MenuScreen {
          if (RECIPIENTS[i] == slot && i < this.pickShown.size()) {
             MailAddress to = this.pickShown.get(i).address();
             this.picking = null;
-            if (isBookHome(player)) {
+            if (company instanceof Company ? isBookHome(player) : MenuMirror.inNativeBook(player)) {
                // En el libro se escribe abajo y se manda con /pantalla texto.
                this.draft = to;
                this.selected = null;
@@ -500,7 +517,8 @@ public class CompanyMailScreen implements MenuScreen {
    /** Lo escrito en el libro: la carta nueva si se está escribiendo una, o una respuesta en el hilo abierto. */
    @Override
    public void onText(NationMenu menu, Organization org, String text, ServerPlayer player) {
-      if (!(org instanceof Company company) || !canRead(menu.state(), company, player)) {
+      Organization company = org;
+      if (!canRead(menu.state(), company, player)) {
          return;
       }
 
@@ -571,12 +589,13 @@ public class CompanyMailScreen implements MenuScreen {
       return -1;
    }
 
-   private static boolean canRead(WarState state, Company company, ServerPlayer player) {
+   private static boolean canRead(WarState state, Organization company, ServerPlayer player) {
+      // El permiso de correo se llama igual en una nación y en una compañía.
       return Protection.hasPermission(state, company, player.getUUID(), CompanyPermission.MAIL.id());
    }
 
-   private static MailAddress address(Company company) {
-      return new MailAddress(MailAddress.Kind.COMPANY, company.id);
+   private static MailAddress address(Organization company) {
+      return new MailAddress(company.kind() == Organization.Kind.COMPANY ? MailAddress.Kind.COMPANY : MailAddress.Kind.NATION, company.id());
    }
 
    /** Con quién es la carta: los participantes que no son la compañía. */

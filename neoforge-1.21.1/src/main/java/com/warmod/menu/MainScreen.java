@@ -48,23 +48,26 @@ public class MainScreen extends ZoneScreen {
                   "", Msg.raw("warmod.ui.main.4")))
          );
 
-      boolean guarded = Protection.isProtected(zone);
-      menu.container()
-         .setItem(
-            PROTECTION,
-            Icons.titled(
-               guarded ? Items.NETHERITE_BLOCK : Items.CRACKED_STONE_BRICKS,
-               guarded ? Msg.raw("warmod.ui.main.5") : Msg.raw("warmod.ui.main.6"),
-               List.of(
-                  guarded
-                     ? Msg.raw("warmod.ui.main.7") + ProtectionCosts.formatDays(Protection.daysLeft(zone))
-                     : Msg.raw("warmod.ui.main.8"),
-                  "§8" + zone.chunks.size() + Msg.raw("warmod.ui.main.9"),
-                  "",
-                  Msg.raw("warmod.ui.main.10")
+      // El apartado de protección solo sale si está encendido en la config.
+      if (Protection.enabled()) {
+         boolean guarded = Protection.isProtected(zone);
+         menu.container()
+            .setItem(
+               PROTECTION,
+               Icons.titled(
+                  guarded ? Items.NETHERITE_BLOCK : Items.CRACKED_STONE_BRICKS,
+                  guarded ? Msg.raw("warmod.ui.main.5") : Msg.raw("warmod.ui.main.6"),
+                  List.of(
+                     guarded
+                        ? Msg.raw("warmod.ui.main.7") + ProtectionCosts.formatDays(Protection.daysLeft(zone))
+                        : Msg.raw("warmod.ui.main.8"),
+                     "§8" + zone.chunks.size() + Msg.raw("warmod.ui.main.9"),
+                     "",
+                     Msg.raw("warmod.ui.main.10")
+                  )
                )
-            )
-         );
+            );
+      }
 
       menu.container()
          .setItem(REGIONS, Icons.of(Items.FILLED_MAP, Msg.raw("warmod.ui.main.11"),
@@ -173,7 +176,9 @@ public class MainScreen extends ZoneScreen {
       }
 
       lore.add("");
-      if (Protection.isProtected(zone)) {
+      if (!Protection.enabled()) {
+         // Sin el apartado de protección no hay nada que contar de ella.
+      } else if (Protection.isProtected(zone)) {
          lore.add(Msg.raw("warmod.ui.main.57") + ProtectionCosts.formatDays(Protection.daysLeft(zone)));
       } else {
          lore.add(Msg.raw("warmod.ui.main.58"));
@@ -183,7 +188,8 @@ public class MainScreen extends ZoneScreen {
          lore.add(Msg.raw("warmod.ui.main.59"));
       }
 
-      return Icons.banner(zone.banner, menu.player().level().registryAccess(), "§f" + zone.displayName, lore);
+      // El libro pinta el estandarte de pie, como entidad, y no el objeto.
+      return CompanyBook.withBanner(Icons.banner(zone.banner, menu.player().level().registryAccess(), "§f" + zone.displayName, lore), zone.banner);
    }
 
    @Override
@@ -195,12 +201,16 @@ public class MainScreen extends ZoneScreen {
       }
 
       switch (slot) {
-         case PROTECTION -> menu.show(new ProtectionScreen());
+         case PROTECTION -> {
+            if (Protection.enabled()) {
+               menu.show(new ProtectionScreen());
+            }
+         }
          case REGIONS -> menu.show(new ListScreen(ListScreen.Kind.REGIONS));
          case COLONIES -> menu.show(new ListScreen(ListScreen.Kind.COLONIES));
          case GUARANTEES -> menu.show(new ListScreen(ListScreen.Kind.GUARANTEES));
          case MEMBERS -> menu.show(new MembersScreen());
-         case CUSTOMIZE -> menu.show(new CustomizeScreen());
+         case CUSTOMIZE -> menu.show(com.warmod.fancymenu.MenuMirror.inNativeBook(player) ? new CompanyStyleScreen() : new CustomizeScreen());
          case CONTRACTS -> {
             if (com.warmod.contract.ContractService.get().canContractFor(player.getUUID(), zone) && !DemoMenu.blocked(state, player)) {
                var painter = menu.painter();

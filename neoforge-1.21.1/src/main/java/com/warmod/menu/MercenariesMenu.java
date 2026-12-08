@@ -1,7 +1,6 @@
 package com.warmod.menu;
 
 import com.warmod.i18n.Msg;
-import com.warmod.company.CompanyService;
 import com.warmod.contract.ContractService;
 import com.warmod.domain.Company;
 import com.warmod.domain.Contract;
@@ -19,12 +18,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
  * El tablón de mercenarios: el estandarte de cada compañía del servidor.
  *
- * <p>Clic izquierdo enseña quién la forma; clic derecho deja el chat listo para escribirles. Desde el
+ * <p>Clic izquierdo enseña quién la forma; clic derecho lleva a escribirles: en el libro, al correo de
+ * la nación con la carta ya dirigida; en el cofre, deja el chat listo. Desde el
  * menú de una nación, quien lleva sus contratos puede además ofrecerles uno con shift+clic.
  */
 public class MercenariesMenu extends ButtonMenu {
@@ -33,6 +34,8 @@ public class MercenariesMenu extends ButtonMenu {
    private static final int PREV = 48;
    private static final int INFO = 49;
    private static final int NEXT = 50;
+   /** Clave de {@code custom_data}, en la casilla del pie: "0" si quien mira no puede escribir en nombre de su nación. */
+   public static final String MAIL = "warmod_mercenarios_correo";
 
    private final WarState state;
    /** La nación desde la que se mira, si se mira desde una. */
@@ -63,6 +66,20 @@ public class MercenariesMenu extends ButtonMenu {
       return this.nation().map(n -> ContractService.get().canContractFor(this.player.getUUID(), n)).orElse(false);
    }
 
+   /** ¿Lleva quien mira el correo de esa nación? */
+   private boolean canMail(Zone nation) {
+      return com.warmod.protection.Protection.hasPermission(this.state, nation, this.player.getUUID(), com.warmod.domain.NationPermission.MAIL);
+   }
+
+   /** Cuántos son y, si la tiene, con quién está en permanencia. Dónde acampa no se le dice a nadie. */
+   private List<String> facts(Company company, int people) {
+      List<String> lore = new ArrayList<>();
+      lore.add("§7" + people + Msg.raw("warmod.ui.mercenaries.2"));
+      this.state.contracts().permanentOf(company.id)
+         .ifPresent(c -> lore.add(Msg.raw("warmod.ui.mercenaries.5") + ContractService.get().nationName(c)));
+      return lore;
+   }
+
    @Override
    protected void build() {
       if (this.viewing != null) {
@@ -84,11 +101,7 @@ public class MercenariesMenu extends ButtonMenu {
       boolean canOffer = this.canOffer();
       for (int i = 0; i < this.shown.size(); i++) {
          Company company = this.shown.get(i);
-         List<String> lore = new ArrayList<>();
-         lore.add("§7" + company.everyone().size() + Msg.raw("warmod.ui.mercenaries.2"));
-         lore.add(company.nexus != null ? Msg.raw("warmod.ui.mercenaries.3") : Msg.raw("warmod.ui.mercenaries.4"));
-         this.state.contracts().permanentOf(company.id)
-            .ifPresent(c -> lore.add(Msg.raw("warmod.ui.mercenaries.5") + ContractService.get().nationName(c)));
+         List<String> lore = this.facts(company, company.everyone().size());
          this.nation().ifPresent(n -> {
             long open = this.state.contracts().ofCompany(company.id).stream()
                .filter(c -> c.nationId.equals(n.id) && !c.status.closed()).count();
@@ -103,7 +116,7 @@ public class MercenariesMenu extends ButtonMenu {
             lore.add(Msg.raw("warmod.ui.mercenaries.9"));
          }
 
-         set(i, Icons.banner(company.banner, this.player.level().registryAccess(), "§f⚔ " + company.displayName, lore));
+         set(i, CompanyBook.withNexusBanner(Icons.banner(company.banner, this.player.level().registryAccess(), "§f⚔ " + company.displayName, lore), company));
       }
 
       if (this.back != null) {
@@ -118,8 +131,10 @@ public class MercenariesMenu extends ButtonMenu {
          set(NEXT, Icons.of(Items.ARROW, Msg.raw("warmod.ui.mercenaries.11")));
       }
 
-      set(INFO, Icons.of(Items.IRON_SWORD, Msg.raw("warmod.ui.mercenaries.12"), "§7" + all.size() + Msg.raw("warmod.ui.mercenaries.13"),
-         Msg.raw("warmod.ui.mercenaries.14")));
+      ItemStack info = Icons.of(Items.IRON_SWORD, Msg.raw("warmod.ui.mercenaries.12"), "§7" + all.size() + Msg.raw("warmod.ui.mercenaries.13"),
+         Msg.raw("warmod.ui.mercenaries.14"));
+      // En el libro se les escribe desde el correo de la nación: hace falta llevarlo.
+      set(INFO, com.warmod.fancymenu.MenuMirror.withData(info, MAIL, this.nation().map(this::canMail).orElse(true) ? "1" : "0"));
    }
 
    private void buildMembers(Company company) {
@@ -132,9 +147,8 @@ public class MercenariesMenu extends ButtonMenu {
          set(i, Icons.playerHead(member, PlayerNames.chatName(server, member), List.of(company.roleOf(member).coloured())));
       }
 
-      set(INFO, Icons.banner(company.banner, this.player.level().registryAccess(), "§f⚔ " + company.displayName,
-         List.of("§7" + people.size() + Msg.raw("warmod.ui.mercenaries.2"),
-            company.nexus != null ? Msg.raw("warmod.ui.mercenaries.15") + CompanyService.coords(company.nexus) : Msg.raw("warmod.ui.mercenaries.4"))));
+      set(INFO, CompanyBook.withNexusBanner(Icons.banner(company.banner, this.player.level().registryAccess(), "§f⚔ " + company.displayName,
+         this.facts(company, people.size())), company));
       set(BACK, Icons.back());
    }
 
@@ -159,6 +173,14 @@ public class MercenariesMenu extends ButtonMenu {
          }
 
          if (button == 1) {
+            // En el libro, escribirles es una carta nueva en el correo de la nación, ya dirigida a ellos.
+            Optional<Zone> from = this.nation();
+            if (from.isPresent() && com.warmod.fancymenu.MenuMirror.inNativeBook(this.player)) {
+               if (!this.canMail(from.get()) || NationBook.writeTo(this.player, from.get(), MailAddress.company(company.id))) {
+                  return;
+               }
+            }
+
             MailAddress as = this.nation().map(n -> MailAddress.nation(n.id))
                .filter(a -> MailService.get().canUse(this.player.getUUID(), a))
                .orElse(null);

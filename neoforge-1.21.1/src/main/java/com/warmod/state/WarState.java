@@ -1553,11 +1553,9 @@ public class WarState {
       }
 
       if (role.isLeader()) {
-         zone.members().remove(player);
-         zone.leaders().add(player);
-         zone.memberRoles().remove(player);
-         this.changed();
-         return true;
+         // Solo hay un líder: darle el rol a otro es cederle el mando.
+         LeaderResult result = this.setLeader(zone, player, false);
+         return result == LeaderResult.OK || result == LeaderResult.ALREADY_LEADER;
       }
 
       if (zone.leaders().contains(player)) {
@@ -1636,6 +1634,50 @@ public class WarState {
          this.changed();
          return WarState.LeaveResult.OK;
       }
+   }
+
+   /**
+    * Deja a alguien como único líder: quien lo fuera antes pasa a miembro, con el rol por defecto.
+    *
+    * @param mayJoin si quien no pertenece a la organización entra en ella al recibir el mando
+    */
+   public WarState.LeaderResult setLeader(Organization org, UUID player, boolean mayJoin) {
+      if (isMercenary(org, player)) {
+         return WarState.LeaderResult.MERCENARY;
+      }
+
+      if (org.leaders().contains(player) && org.leaders().size() == 1) {
+         return WarState.LeaderResult.ALREADY_LEADER;
+      }
+
+      if (!org.isInhabitant(player) && !mayJoin) {
+         return WarState.LeaderResult.NOT_MEMBER;
+      }
+
+      for (UUID old : List.copyOf(org.leaders())) {
+         if (!old.equals(player)) {
+            org.leaders().remove(old);
+            org.members().add(old);
+         }
+      }
+
+      org.members().remove(player);
+      org.memberRoles().remove(player);
+      org.leaders().add(player);
+      this.changed();
+      return WarState.LeaderResult.OK;
+   }
+
+   /** Deja la organización sin líder: quien lo fuera pasa a miembro. Solo para la administración. */
+   public boolean clearLeaders(Organization org) {
+      if (org.leaders().isEmpty()) {
+         return false;
+      }
+
+      org.members().addAll(org.leaders());
+      org.leaders().clear();
+      this.changed();
+      return true;
    }
 
    public WarState.PromoteResult addLeader(Zone zone, UUID player) {
@@ -2270,6 +2312,13 @@ public class WarState {
       OK,
       NOT_MEMBER,
       LAST_LEADER,
+      MERCENARY;
+   }
+
+   public static enum LeaderResult {
+      OK,
+      ALREADY_LEADER,
+      NOT_MEMBER,
       MERCENARY;
    }
 

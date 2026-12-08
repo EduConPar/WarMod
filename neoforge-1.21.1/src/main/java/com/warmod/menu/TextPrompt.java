@@ -28,22 +28,67 @@ public class TextPrompt extends AnvilMenu {
    private final Runnable onCancel;
    private String typed;
    private boolean confirmed;
+   /** ¿Se abrió desde el libro de la compañía que pinta el cliente? Entonces es un aviso del libro, no un yunque. */
+   private final boolean book;
 
    public static void open(ServerPlayer player, String title, String initial, List<String> hint, Consumer<String> onConfirm, Runnable onCancel) {
+      open(player, title, initial, hint, onConfirm, onCancel, com.warmod.fancymenu.MenuMirror.inNativeBook(player));
+   }
+
+   /** Lo mismo, pero si el jugador está en el libro que pinta su cliente, como un aviso del libro. */
+   public static void openInBook(ServerPlayer player, String title, String initial, List<String> hint, Consumer<String> onConfirm, Runnable onCancel) {
+      open(player, title, initial, hint, onConfirm, onCancel, com.warmod.fancymenu.MenuMirror.inNativeBook(player));
+   }
+
+   private static void open(
+      ServerPlayer player, String title, String initial, List<String> hint, Consumer<String> onConfirm, Runnable onCancel, boolean book
+   ) {
       player.openMenu(
          new SimpleMenuProvider(
-            (id, inv, p) -> new TextPrompt(id, inv, (ServerPlayer)p, initial, hint, onConfirm, onCancel), Component.literal(title)
+            (id, inv, p) -> new TextPrompt(id, inv, (ServerPlayer)p, initial, hint, onConfirm, onCancel, book), Component.literal(title)
          )
       );
    }
 
+   /** Para {@code fancyMenuScreens}: el de siempre, o el aviso del libro. */
+   public String fancyMenuKey() {
+      return this.book ? BOOK_KEY : "warmod:TextPrompt";
+   }
+
+   public static final String BOOK_KEY = "warmod:contratos/texto";
+
+   public boolean inBook() {
+      return this.book;
+   }
+
+   /** Cancelar sin cerrar el menú: se vuelve a donde se estaba, como al cerrarlo, pero sin pasar por el mundo. */
+   public void cancel() {
+      if (this.confirmed) {
+         return;
+      }
+
+      this.confirmed = true;
+      this.resultSlots.setItem(0, ItemStack.EMPTY);
+      this.inputSlots.setItem(0, ItemStack.EMPTY);
+      this.setCarried(ItemStack.EMPTY);
+      if (this.onCancel != null) {
+         this.onCancel.run();
+      }
+
+      if (this.player.containerMenu == this) {
+         this.player.closeContainer();
+      }
+   }
+
    private TextPrompt(
-      int id, Inventory inventory, ServerPlayer player, String initial, List<String> hint, Consumer<String> onConfirm, Runnable onCancel
+      int id, Inventory inventory, ServerPlayer player, String initial, List<String> hint, Consumer<String> onConfirm, Runnable onCancel,
+      boolean book
    ) {
       super(id, inventory, ContainerLevelAccess.NULL);
       this.player = player;
       this.onConfirm = onConfirm;
       this.onCancel = onCancel;
+      this.book = book;
       this.typed = initial == null ? "" : initial;
       // La casilla de entrada tiene que llevar algo o el cliente no dibuja el campo de texto.
       this.inputSlots.setItem(0, Icons.titled(Items.NAME_TAG, this.typed.isEmpty() ? " " : this.typed, hint));
@@ -99,8 +144,16 @@ public class TextPrompt extends AnvilMenu {
       if (!value.isBlank()) {
          this.confirmed = true;
          // Cerrar antes de actuar: la acción suele reabrir el menú y el yunque no puede quedar encima.
-         this.player.closeContainer();
-         this.onConfirm.accept(value);
+         if (this.book) {
+            // En el libro no se cierra: lo que venga se abre encima y el ratón no salta al centro.
+            this.onConfirm.accept(value);
+            if (this.player.containerMenu == this) {
+               this.player.closeContainer();
+            }
+         } else {
+            this.player.closeContainer();
+            this.onConfirm.accept(value);
+         }
       }
    }
 

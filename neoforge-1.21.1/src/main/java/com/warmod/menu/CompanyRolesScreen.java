@@ -29,7 +29,8 @@ import net.minecraft.world.item.component.CustomData;
 
 /**
  * Los roles de la compañía como apartado del libro ({@code warmod:compania/libro/roles}), al que se
- * llega con «Gestionar roles» desde los miembros.
+ * llega con «Gestionar roles» desde los miembros. El libro de la nación usa esta misma pantalla
+ * ({@code warmod:nacion/libro/roles}), sin las pestañas de la compañía y con sus permisos por hojas.
  *
  * <p>A la derecha, los roles de arriba abajo, que es la jerarquía. Se reordena arrastrando las filas:
  * el libro manda {@code /pantalla texto mover <fila> <hueco>}, con la fila y el hueco contados desde
@@ -59,6 +60,14 @@ public class CompanyRolesScreen implements MenuScreen {
    static final int[] EVERYDAY = {9, 10, 11, 12, 13};
    static final int[] ADMIN = {18, 19, 20, 21, 22, 23, 24, 25};
    static final int DESCRIPTION = 27;
+   /** Pasar de hoja de permisos: una nación tiene más de los que caben. */
+   static final int PERMISSIONS_PREV = 33;
+   static final int PERMISSIONS_NEXT = 34;
+   /** Cuántos permisos de cada clase enseña el libro por hoja. */
+   static final int EVERYDAY_SHOWN = 4;
+   static final int ADMIN_SHOWN = 8;
+   /** En el {@code custom_data} de un permiso: cuál es, para que el libro le ponga su icono. */
+   public static final String PERMISSION_ID = "warmod_permiso";
    static final int SAVE = 30;
    static final int DELETE = 32;
    static final int[] ROWS = {36, 37, 38, 39, 40, 41, 42, 43};
@@ -88,7 +97,16 @@ public class CompanyRolesScreen implements MenuScreen {
       Map.entry(CompanyPermission.MAIL.id(), Items.FEATHER),
       Map.entry(CompanyPermission.CONTRACTS.id(), Items.MAP),
       Map.entry(CompanyPermission.NEXUS.id(), Items.LODESTONE),
-      Map.entry(CompanyPermission.COMPANY.id(), Items.BELL)
+      Map.entry(CompanyPermission.COMPANY.id(), Items.BELL),
+      Map.entry("protection", Items.SHIELD),
+      Map.entry("colonies_view", Items.SPYGLASS),
+      Map.entry("colonies_manage", Items.OAK_BOAT),
+      Map.entry("guarantees_view", Items.BOOK),
+      Map.entry("guarantees_manage", Items.WRITABLE_BOOK),
+      Map.entry("chunks", Items.GRASS_BLOCK),
+      Map.entry("regions", Items.FILLED_MAP),
+      Map.entry("wars", Items.IRON_SWORD),
+      Map.entry("nation", Items.BELL)
    );
    private static final Map<String, String> HELP = Map.ofEntries(
       Map.entry(Permission.MEMBERS_VIEW, Msg.raw("warmod.ui.company_roles.1")),
@@ -111,6 +129,7 @@ public class CompanyRolesScreen implements MenuScreen {
    private Draft draft;
    private boolean pickingColor;
    private boolean armedDelete;
+   private int permissionPage;
    private int page;
    private int pages = 1;
    private final List<String> shown = new ArrayList<>();
@@ -149,9 +168,7 @@ public class CompanyRolesScreen implements MenuScreen {
 
    @Override
    public void build(NationMenu menu, Organization org) {
-      if (!(org instanceof Company company)) {
-         return;
-      }
+      Organization company = org;
 
       for (int i = 0; i < NationMenu.SIZE; i++) {
          menu.container().setItem(i, Icons.filler());
@@ -162,7 +179,10 @@ public class CompanyRolesScreen implements MenuScreen {
          CompanyBook.pageTurn(menu.player());
       }
 
-      CompanyBook.tabs(menu, company);
+      if (company instanceof Company book) {
+         CompanyBook.tabs(menu, book);
+      }
+
       if (this.selected != null && !company.roles().containsKey(this.selected)) {
          this.selected = null;
          this.draft = null;
@@ -177,7 +197,7 @@ public class CompanyRolesScreen implements MenuScreen {
    }
 
    /** La lista de la derecha, de ocho en ocho. */
-   private void list(NationMenu menu, Company company) {
+   private void list(NationMenu menu, Organization company) {
       List<NationRole> roles = company.rolesByRank();
       this.pages = Math.max(1, (roles.size() + ROWS.length - 1) / ROWS.length);
       this.page = Math.min(this.page, this.pages - 1);
@@ -223,7 +243,7 @@ public class CompanyRolesScreen implements MenuScreen {
    }
 
    /** El editor de la izquierda, sobre el borrador. */
-   private void editor(NationMenu menu, Company company) {
+   private void editor(NationMenu menu, Organization company) {
       NationRole role = this.creating ? null : company.roles().get(this.selected);
       String locked = this.lockReason(menu, company, role);
       boolean editable = locked == null;
@@ -248,13 +268,25 @@ public class CompanyRolesScreen implements MenuScreen {
 
       boolean leader = role != null && role.isLeader();
       List<? extends Permission> everyday = Permission.everyday(company.permissionCatalog());
-      for (int i = 0; i < everyday.size() && i < EVERYDAY.length; i++) {
-         menu.container().setItem(EVERYDAY[i], toggle(everyday.get(i), leader || d.permissions.contains(everyday.get(i).id()), editable));
+      List<? extends Permission> admin = Permission.administration(company.permissionCatalog());
+      int sheets = sheets(everyday, admin);
+      this.permissionPage = Math.max(0, Math.min(sheets - 1, this.permissionPage));
+      for (int i = 0; i < EVERYDAY_SHOWN && this.permissionPage * EVERYDAY_SHOWN + i < everyday.size(); i++) {
+         Permission permission = everyday.get(this.permissionPage * EVERYDAY_SHOWN + i);
+         menu.container().setItem(EVERYDAY[i], toggle(permission, leader || d.permissions.contains(permission.id()), editable));
       }
 
-      List<? extends Permission> admin = Permission.administration(company.permissionCatalog());
-      for (int i = 0; i < admin.size() && i < ADMIN.length; i++) {
-         menu.container().setItem(ADMIN[i], toggle(admin.get(i), leader || d.permissions.contains(admin.get(i).id()), editable));
+      for (int i = 0; i < ADMIN_SHOWN && this.permissionPage * ADMIN_SHOWN + i < admin.size(); i++) {
+         Permission permission = admin.get(this.permissionPage * ADMIN_SHOWN + i);
+         menu.container().setItem(ADMIN[i], toggle(permission, leader || d.permissions.contains(permission.id()), editable));
+      }
+
+      if (this.permissionPage > 0) {
+         menu.container().setItem(PERMISSIONS_PREV, Icons.of(Items.ARROW, Msg.raw("warmod.ui.company_roles.17")));
+      }
+
+      if (this.permissionPage < sheets - 1) {
+         menu.container().setItem(PERMISSIONS_NEXT, Icons.of(Items.ARROW, Msg.raw("warmod.ui.company_roles.18")));
       }
 
       menu.container().setItem(DESCRIPTION, variable(Icons.of(Items.PAPER, d.description == null ? "" : d.description,
@@ -283,7 +315,7 @@ public class CompanyRolesScreen implements MenuScreen {
    }
 
    /** Por qué no se puede tocar ese rol, o null si se puede. */
-   private String lockReason(NationMenu menu, Company company, NationRole role) {
+   private String lockReason(NationMenu menu, Organization company, NationRole role) {
       if (!canManage(menu, company)) {
          return Msg.raw("warmod.ui.company_roles.23");
       }
@@ -299,7 +331,7 @@ public class CompanyRolesScreen implements MenuScreen {
       return role.rank <= RolesScreen.viewerRank(menu, company) ? Msg.raw("warmod.ui.company_roles.53") : null;
    }
 
-   private static boolean canManage(NationMenu menu, Company company) {
+   private static boolean canManage(NationMenu menu, Organization company) {
       return Protection.hasPermission(menu.state(), company, menu.player().getUUID(), Permission.ROLES);
    }
 
@@ -308,28 +340,34 @@ public class CompanyRolesScreen implements MenuScreen {
       return !role.isLeader() && !role.isMercenary() && role.rank > viewerRank;
    }
 
+   /** Las hojas que hacen falta para enseñar todos los permisos. */
+   private static int sheets(List<? extends Permission> everyday, List<? extends Permission> admin) {
+      return Math.max(1, Math.max((everyday.size() + EVERYDAY_SHOWN - 1) / EVERYDAY_SHOWN, (admin.size() + ADMIN_SHOWN - 1) / ADMIN_SHOWN));
+   }
+
    private static ItemStack toggle(Permission permission, boolean on, boolean editable) {
       ItemStack stack = Icons.of(ICONS.getOrDefault(permission.id(), Items.PAPER), (on ? "§a" : "§f") + permission.label(),
          on ? Msg.raw("warmod.ui.company_roles.54") : Msg.raw("warmod.ui.company_roles.55"),
          "§7" + HELP.getOrDefault(permission.id(), ""),
          "", editable ? Msg.raw("warmod.ui.company_roles.56") : Msg.raw("warmod.ui.company_roles.57"));
       stack.setCount(on ? ON : OFF);
+      CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putString(PERMISSION_ID, permission.id()));
       return stack;
    }
 
-   private static String info(Company company, NationRole role) {
+   private static String info(Organization company, NationRole role) {
       List<NationRole> ordered = company.rolesByRank();
       int count = holders(company, role);
       return Msg.raw("warmod.ui.company_roles.58") + (ordered.indexOf(role) + 1) + Msg.raw("warmod.ui.company_roles.59") + ordered.size() + " · " + count + (count == 1 ? Msg.raw("warmod.ui.company_roles.60") : Msg.raw("warmod.ui.company_roles.61"));
    }
 
-   private static int holders(Company company, NationRole role) {
+   private static int holders(Organization company, NationRole role) {
       if (role.isLeader()) {
-         return company.leaders.size();
+         return company.leaders().size();
       }
 
       int n = 0;
-      for (UUID id : company.members) {
+      for (UUID id : company.members()) {
          if (company.roleOf(id).id.equals(role.id)) {
             n++;
          }
@@ -346,11 +384,9 @@ public class CompanyRolesScreen implements MenuScreen {
 
    @Override
    public void onClick(NationMenu menu, Organization org, int slot, int button, ClickType input, ServerPlayer player) {
-      if (!(org instanceof Company company)) {
-         return;
-      }
+      Organization company = org;
 
-      if (CompanyBook.tabClick(menu, company, slot, player, this)) {
+      if (company instanceof Company book && CompanyBook.tabClick(menu, book, slot, player, this)) {
          return;
       }
 
@@ -389,6 +425,10 @@ public class CompanyRolesScreen implements MenuScreen {
       }
 
       switch (slot) {
+         case PERMISSIONS_PREV, PERMISSIONS_NEXT -> {
+            this.permissionPage = Math.max(0, this.permissionPage + (slot == PERMISSIONS_NEXT ? 1 : -1));
+            menu.refresh();
+         }
          case LIST_PREV, LIST_NEXT -> {
             this.page = Math.max(0, Math.min(this.pages - 1, this.page + (slot == LIST_NEXT ? 1 : -1)));
             menu.refresh();
@@ -397,6 +437,7 @@ public class CompanyRolesScreen implements MenuScreen {
             if (canManage(menu, company)) {
                NationRole base = company.roles().get(NationRole.MEMBER_ID);
                this.creating = true;
+               this.permissionPage = 0;
                this.selected = null;
                this.pickingColor = false;
                this.draft = new Draft(freeName(company), 0xAAAAAA, null, base == null ? Set.of() : base.permissions);
@@ -422,20 +463,21 @@ public class CompanyRolesScreen implements MenuScreen {
    }
 
    /** Elige un rol de la lista: el borrador pasa a ser el suyo, y lo que no se guardó se pierde. */
-   private void select(Company company, String roleId) {
+   private void select(Organization company, String roleId) {
       NationRole role = company.roles().get(roleId);
       if (role == null) {
          return;
       }
 
       this.selected = roleId;
+      this.permissionPage = 0;
       this.creating = false;
       this.pickingColor = false;
       this.armedDelete = false;
       this.draft = Draft.of(role);
    }
 
-   private void save(NationMenu menu, Company company, NationRole role, ServerPlayer player) {
+   private void save(NationMenu menu, Organization company, NationRole role, ServerPlayer player) {
       WarState state = menu.state();
       Draft d = this.draft;
       if (this.creating) {
@@ -475,7 +517,7 @@ public class CompanyRolesScreen implements MenuScreen {
       menu.refresh();
    }
 
-   private void delete(NationMenu menu, Company company, NationRole role, ServerPlayer player) {
+   private void delete(NationMenu menu, Organization company, NationRole role, ServerPlayer player) {
       if (this.creating) {
          this.creating = false;
          this.draft = null;
@@ -504,7 +546,7 @@ public class CompanyRolesScreen implements MenuScreen {
    }
 
    /** Un nombre libre para el rol nuevo: «Nuevo rol», «Nuevo rol 2»… */
-   private static String freeName(Company company) {
+   private static String freeName(Organization company) {
       String name = Msg.raw("warmod.ui.company_roles.62");
       int n = 2;
       while (taken(company, name)) {
@@ -514,22 +556,24 @@ public class CompanyRolesScreen implements MenuScreen {
       return name;
    }
 
-   private static boolean taken(Company company, String name) {
+   private static boolean taken(Organization company, String name) {
       return company.roles().values().stream().anyMatch(r -> r.displayName.equalsIgnoreCase(name));
    }
 
-   private Permission permissionAt(Company company, int slot) {
+   private Permission permissionAt(Organization company, int slot) {
       List<? extends Permission> everyday = Permission.everyday(company.permissionCatalog());
-      for (int i = 0; i < everyday.size() && i < EVERYDAY.length; i++) {
-         if (EVERYDAY[i] == slot) {
-            return everyday.get(i);
+      for (int i = 0; i < EVERYDAY_SHOWN; i++) {
+         int index = this.permissionPage * EVERYDAY_SHOWN + i;
+         if (EVERYDAY[i] == slot && index < everyday.size()) {
+            return everyday.get(index);
          }
       }
 
       List<? extends Permission> admin = Permission.administration(company.permissionCatalog());
-      for (int i = 0; i < admin.size() && i < ADMIN.length; i++) {
-         if (ADMIN[i] == slot) {
-            return admin.get(i);
+      for (int i = 0; i < ADMIN_SHOWN; i++) {
+         int index = this.permissionPage * ADMIN_SHOWN + i;
+         if (ADMIN[i] == slot && index < admin.size()) {
+            return admin.get(index);
          }
       }
 
@@ -542,9 +586,7 @@ public class CompanyRolesScreen implements MenuScreen {
     */
    @Override
    public void onText(NationMenu menu, Organization org, String text, ServerPlayer player) {
-      if (!(org instanceof Company company)) {
-         return;
-      }
+      Organization company = org;
 
       int space = text.indexOf(' ');
       String what = space < 0 ? text : text.substring(0, space);
@@ -595,7 +637,7 @@ public class CompanyRolesScreen implements MenuScreen {
     * encima de la primera). Se mueve paso a paso, y se para antes de ponerse encima del líder, del rol
     * propio o de uno de los de arriba.
     */
-   private void move(NationMenu menu, Company company, String value) {
+   private void move(NationMenu menu, Organization company, String value) {
       String[] parts = value.split(" ");
       int from;
       int gap;

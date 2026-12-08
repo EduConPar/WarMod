@@ -33,6 +33,9 @@ import net.minecraft.world.item.component.CustomData;
  * empieza siendo el de la compañía, con su color de fondo y hasta {@link #MAX_LAYERS} capas, cada una
  * un dibujo de un color. Solo se guarda al pulsar «Guardar».
  *
+ * <p>El libro de la nación usa esta misma pantalla ({@code warmod:nacion/libro/personalizacion}): sus
+ * dos colores son los de su territorio en el mapa.
+ *
  * <p>Sin FancyMenu, la compañía sigue con {@link CompanyCustomizeScreen}, que se usa con el cofre.
  */
 public class CompanyStyleScreen implements MenuScreen {
@@ -78,9 +81,6 @@ public class CompanyStyleScreen implements MenuScreen {
 
    @Override
    public void build(NationMenu menu, Organization org) {
-      if (!(org instanceof Company company)) {
-         return;
-      }
 
       for (int i = 0; i < NationMenu.SIZE; i++) {
          menu.container().setItem(i, Icons.filler());
@@ -91,24 +91,48 @@ public class CompanyStyleScreen implements MenuScreen {
          com.warmod.menu.CompanyBook.pageTurn(menu.player());
       }
 
-      com.warmod.menu.CompanyBook.tabs(menu, company);
+      if (org instanceof Company company) {
+         com.warmod.menu.CompanyBook.tabs(menu, company);
+      }
+
       if (this.editing) {
          this.editor(menu);
          return;
       }
 
       var registries = menu.player().level().registryAccess();
-      ItemStack name = Icons.of(Items.NAME_TAG, company.displayName, Msg.raw("warmod.ui.company_style.1"), "", Msg.raw("warmod.ui.company_style.2"));
+      BannerData banner = org.banner();
+      ItemStack name = Icons.of(Items.NAME_TAG, org.displayName(), Msg.raw("warmod.ui.company_style.1"), "", Msg.raw("warmod.ui.company_style.2"));
       menu.container().setItem(NAME, variable(name, "pantalla_texto_nombre"));
-      Integer fill = com.warmod.menu.CompanyBook.fill(company);
+      Integer fill = fillOf(org);
       ItemStack seed = Icons.of(Items.PAPER, String.format("%06X", (fill == null ? 0x4A1A5E : fill) & 0xFFFFFF),
-         Msg.raw("warmod.ui.company_style.3") + CustomizeScreen.hex(company.fillColor), Msg.raw("warmod.ui.company_style.4") + CustomizeScreen.hex(company.color));
+         Msg.raw("warmod.ui.company_style.3") + CustomizeScreen.hex(rawFill(org)), Msg.raw("warmod.ui.company_style.4") + CustomizeScreen.hex(rawBorder(org)));
       menu.container().setItem(COLOR_SEED, variable(seed, "color_elegido"));
-      menu.container().setItem(PREVIEW, com.warmod.menu.CompanyBook.withNexusBanner(
-         Icons.banner(company.banner, registries, Msg.raw("warmod.ui.company_style.5"), List.of(company.banner == null ? Msg.raw("warmod.ui.company_style.6") : Msg.raw("warmod.ui.company_style.7"))), company));
-      if (canEdit(menu, company)) {
+      ItemStack preview = Icons.banner(banner, registries, Msg.raw("warmod.ui.company_style.5"), List.of(banner == null ? Msg.raw("warmod.ui.company_style.6") : Msg.raw("warmod.ui.company_style.7")));
+      CustomData.update(DataComponents.CUSTOM_DATA, preview,
+         tag -> tag.putString(com.warmod.menu.CompanyBook.NEXUS_BANNER, banner == null ? "" : new com.google.gson.Gson().toJson(banner)));
+      menu.container().setItem(PREVIEW, preview);
+      if (canEdit(menu, org)) {
          menu.container().setItem(EDIT_BANNER, Icons.of(Items.LOOM, Msg.raw("warmod.ui.company_style.8"), Msg.raw("warmod.ui.company_style.9")));
       }
+   }
+
+   /** El color de relleno tal cual está guardado, sea de compañía o de nación; null si no tiene. */
+   private static Integer rawFill(Organization org) {
+      return org instanceof Company company ? company.fillColor : org instanceof com.warmod.domain.Zone zone ? zone.fillColor : null;
+   }
+
+   private static Integer rawBorder(Organization org) {
+      return org instanceof Company company ? company.color : org instanceof com.warmod.domain.Zone zone ? zone.color : null;
+   }
+
+   /** El relleno con el que empieza la rueda: el de la compañía con sus apaños, o el de la nación en el mapa. */
+   private static Integer fillOf(Organization org) {
+      if (org instanceof Company company) {
+         return com.warmod.menu.CompanyBook.fill(company);
+      }
+
+      return rawFill(org) != null ? rawFill(org) : rawBorder(org);
    }
 
    /** El editor: el borrador en grande, los tintes, los dibujos de la página y las capas que lleva. */
@@ -188,38 +212,36 @@ public class CompanyStyleScreen implements MenuScreen {
       return stack;
    }
 
-   private static boolean canEdit(NationMenu menu, Company company) {
-      return Protection.hasPermission(menu.state(), company, menu.player().getUUID(), Permission.CUSTOMIZE);
+   private static boolean canEdit(NationMenu menu, Organization org) {
+      return Protection.hasPermission(menu.state(), org, menu.player().getUUID(), Permission.CUSTOMIZE);
    }
 
    @Override
    public void onClick(NationMenu menu, Organization org, int slot, int button, ClickType input, ServerPlayer player) {
-      if (!(org instanceof Company company)) {
+
+      if (org instanceof Company company && com.warmod.menu.CompanyBook.tabClick(menu, company, slot, player, this)) {
          return;
       }
 
-      if (com.warmod.menu.CompanyBook.tabClick(menu, company, slot, player, this)) {
-         return;
-      }
-
-      if (!canEdit(menu, company)) {
+      if (!canEdit(menu, org)) {
          return;
       }
 
       if (!this.editing) {
          if (slot == EDIT_BANNER) {
             this.editing = true;
-            this.draftBase = company.banner == null || company.banner.baseColor() == null ? "white" : company.banner.baseColor();
+            BannerData banner = org.banner();
+            this.draftBase = banner == null || banner.baseColor() == null ? "white" : banner.baseColor();
             this.draftLayers.clear();
-            if (company.banner != null) {
-               this.draftLayers.addAll(company.banner.layers().subList(0, Math.min(MAX_LAYERS, company.banner.layers().size())));
+            if (banner != null) {
+               this.draftLayers.addAll(banner.layers().subList(0, Math.min(MAX_LAYERS, banner.layers().size())));
             }
 
             this.patternPage = 0;
             com.warmod.menu.CompanyBook.pageTurn(player);
             menu.refresh();
          } else if (slot == NAME) {
-            this.promptName(menu, company, player);
+            this.promptName(menu, org, player);
          }
 
          return;
@@ -268,10 +290,10 @@ public class CompanyStyleScreen implements MenuScreen {
             }
          }
          case SAVE -> {
-            company.banner = new BannerData(this.draftBase, List.copyOf(this.draftLayers));
+            org.setBanner(new BannerData(this.draftBase, List.copyOf(this.draftLayers)));
             menu.state().markChanged();
             this.editing = false;
-            player.sendSystemMessage(Msg.ok("warmod.company.banner.saved", company.displayName));
+            player.sendSystemMessage(Msg.ok("warmod.company.banner.saved", org.displayName()));
             com.warmod.menu.CompanyBook.pageTurn(player);
             menu.refresh();
          }
@@ -286,22 +308,36 @@ public class CompanyStyleScreen implements MenuScreen {
    }
 
    /** En el cofre, el nombre con un cuadro de texto; en el libro se escribe arriba a la derecha. */
-   private void promptName(NationMenu menu, Company company, ServerPlayer player) {
+   private void promptName(NationMenu menu, Organization org, ServerPlayer player) {
       var state = menu.state();
       var painter = menu.painter();
-      Runnable back = () -> NationMenu.open(state, painter, player, company, new CompanyStyleScreen());
-      TextPrompt.open(player, Msg.raw("warmod.ui.company_style.29"), company.displayName, List.of(Msg.raw("warmod.ui.company_style.30")), text -> {
-         rename(state, company, player, text);
+      String origin = menu.originId();
+      Runnable back = () -> {
+         if (org instanceof Company company) {
+            NationMenu.open(state, painter, player, company, new CompanyStyleScreen());
+         } else if (org instanceof com.warmod.domain.Zone zone) {
+            NationMenu.open(state, painter, player, zone, new CompanyStyleScreen(), origin);
+         }
+      };
+      TextPrompt.open(player, Msg.raw("warmod.ui.company_style.29"), org.displayName(), List.of(Msg.raw("warmod.ui.company_style.30")), text -> {
+         rename(state, org, player, text);
          back.run();
       }, back);
    }
 
-   private static void rename(com.warmod.state.WarState state, Company company, ServerPlayer player, String name) {
+   private static void rename(com.warmod.state.WarState state, Organization org, ServerPlayer player, String name) {
       String trimmed = name.trim();
-      if (trimmed.isEmpty() || trimmed.equals(company.displayName)) {
+      if (trimmed.isEmpty() || trimmed.equals(org.displayName())) {
          return;
       }
 
+      if (org instanceof com.warmod.domain.Zone zone) {
+         state.rename(zone, trimmed);
+         player.sendSystemMessage(Msg.ok("warmod.nation.renamed", trimmed));
+         return;
+      }
+
+      Company company = (Company)org;
       CompanyBook.Result result = state.companies().rename(company, trimmed);
       if (result == CompanyBook.Result.OK) {
          player.sendSystemMessage(Msg.ok("warmod.company.renamed", trimmed));
@@ -313,7 +349,7 @@ public class CompanyStyleScreen implements MenuScreen {
    /** Lo que manda el libro: {@code nombre <texto>}, {@code relleno <hex>} o {@code borde <hex>}. */
    @Override
    public void onText(NationMenu menu, Organization org, String text, ServerPlayer player) {
-      if (!(org instanceof Company company) || !canEdit(menu, company)) {
+      if (!canEdit(menu, org)) {
          return;
       }
 
@@ -321,7 +357,7 @@ public class CompanyStyleScreen implements MenuScreen {
       String what = space < 0 ? text : text.substring(0, space);
       String value = space < 0 ? "" : text.substring(space + 1).trim();
       switch (what) {
-         case "nombre" -> rename(menu.state(), company, player, value);
+         case "nombre" -> rename(menu.state(), org, player, value);
          case "relleno", "borde" -> {
             OptionalInt parsed = ColorUtil.parse(value);
             if (parsed.isEmpty()) {
@@ -329,15 +365,22 @@ public class CompanyStyleScreen implements MenuScreen {
                return;
             }
 
-            if (what.equals("relleno")) {
-               company.fillColor = parsed.getAsInt();
-            } else {
-               company.color = parsed.getAsInt();
+            boolean fill = what.equals("relleno");
+            if (org instanceof com.warmod.domain.Zone zone) {
+               // Los colores de una nación son los de su territorio en el mapa.
+               menu.state().setColor(zone, fill ? null : parsed.getAsInt(), fill ? parsed.getAsInt() : null);
+            } else if (org instanceof Company company) {
+               if (fill) {
+                  company.fillColor = parsed.getAsInt();
+               } else {
+                  company.color = parsed.getAsInt();
+               }
+
+               menu.state().markChanged();
             }
 
-            menu.state().markChanged();
             player.sendSystemMessage(Msg.ok(what.equals("relleno") ? "warmod.nation.color.fill.ok" : "warmod.nation.color.border.ok",
-               company.displayName, ColorUtil.toHex(parsed.getAsInt())));
+               org.displayName(), ColorUtil.toHex(parsed.getAsInt())));
          }
          default -> {
             return;

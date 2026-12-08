@@ -33,6 +33,8 @@ public class ListScreen extends ZoneScreen {
    private static final int FIRST = 9;
    private static final int SLOTS = 27;
 
+   /** Clave de {@code custom_data} con el id de la nación de una ficha, para el libro que pinta el cliente. */
+   public static final String ID = "warmod_id";
    private final Kind kind;
    private final List<String> keys = new ArrayList<>();
 
@@ -129,7 +131,8 @@ public class ListScreen extends ZoneScreen {
                   lore.add(Msg.raw("warmod.ui.list.38"));
                }
 
-               cards.add(Icons.banner(colony.banner, registries, (self ? "§a" : "§f") + colony.displayName, lore));
+               cards.add(com.warmod.fancymenu.MenuMirror.withData(
+                  Icons.banner(colony.banner, registries, (self ? "§a" : "§f") + colony.displayName, lore), ID, colony.id));
             }
          }
          case GUARANTEES -> {
@@ -220,6 +223,12 @@ public class ListScreen extends ZoneScreen {
                // mapa, uno a uno. El pincel pinta todo lo que se pisa, que es otra cosa y hay que
                // pedirla aparte con /nation region paint. Se cierra el cofre porque el mapa sale en
                // el chat y con el menú delante no se lee.
+               if (com.warmod.fancymenu.MenuMirror.inNativeBook(player)) {
+                  // En el libro que pinta el cliente el mapa es una página más.
+                  menu.show(new RegionMapScreen(key));
+                  return;
+               }
+
                player.closeContainer();
                RegionMap.send(menu.state(), player, zone, key);
             }

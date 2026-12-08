@@ -135,6 +135,17 @@ public final class WarModConfig {
     * <p>Los menús que no salen aquí siguen siendo cofres. Ver {@code com.warmod.fancymenu.MenuMirror}.
     */
    public java.util.Map<String, String> fancyMenuScreens = new java.util.LinkedHashMap<>();
+   /**
+    * El libro de la compañía lo pinta el propio warMod, sin FancyMenu ni ningún archivo de diseño, a
+    * quien tenga un cliente que sepa hacerlo. Con {@code false} manda lo que diga
+    * {@code fancyMenuScreens}, como antes.
+    */
+   public boolean nativeBook = true;
+   /**
+    * La pantalla de elegir clase la pinta el propio warMod, sin FancyMenu, a quien tenga un cliente que
+    * sepa hacerlo. Con {@code false} se usa la de {@code classScreenFancyMenuGui}, si hay, o el cofre.
+    */
+   public boolean nativeClassScreen = true;
 
    // --- árboles de habilidades ---
    /**
@@ -205,6 +216,15 @@ public final class WarModConfig {
     * al personaje. 0 la desactiva.
     */
    public int combatTagSeconds = 20;
+
+   // --- protección de territorio ---
+   /**
+    * El apartado de protección de las naciones: el depósito que se paga para que nadie de fuera pueda
+    * tocar bloques en su territorio, y su botón en el menú. Apagado, el territorio de una nación no
+    * protege nada y el depósito que hubiera ni se gasta ni se pierde. Los campamentos y las naves de
+    * las compañías se protegen igual, porque eso lo da el nexo.
+    */
+   public boolean territoryProtection = true;
 
    // --- naciones nuevas ---
    /** Días de reloj (no jugados) en que a una nación recién fundada no se le puede declarar la guerra ni puede declararla. */
